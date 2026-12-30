@@ -1,10 +1,18 @@
-"""Ch01 Beginner: 적응형 배경 차분 & 단순 IoU 기반 객체 추적."""
+"""Ch01 Beginner: 오프라인 시퀀스 적응형 배경 차분 & 단순 IoU 기반 객체 추적."""
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import numpy as np
 
 from shared.env_config import print_report, seed_everything
+from shared.lecture_data import load_conveyor_mot_frames
 
 
 def box_iou(a: np.ndarray, b: np.ndarray) -> float:
@@ -19,25 +27,24 @@ def box_iou(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def run_beginner() -> dict:
-    """합성 영상 시퀀스에서 배경 차분과 단순 IoU 추적을 수행합니다."""
+    """디스크의 conveyor_mot_frames.npz 시퀀스에서 배경 차분과 단순 IoU 추적을 수행합니다."""
     seed_everything(42)
-    h, w, num_frames = 64, 64, 15
-    bg_model = np.full((h, w), 30.0, dtype=np.float32)
-    alpha, threshold = 0.05, 18.0
+    seq = load_conveyor_mot_frames()
+    frames_rgb = seq["frames"]
+    frames_gray = frames_rgb.mean(axis=-1).astype(np.float32)
+    bg_model = seq["bg_gray"].astype(np.float32).copy()
+
+    alpha, threshold = 0.04, 18.0
     prev_box = None
     matched_steps = 0
     fg_pixels_history: list[int] = []
 
-    for t in range(num_frames):
-        frame = np.full((h, w), 30.0, dtype=np.float32) + np.random.normal(0, 1.0, (h, w)).astype(np.float32)
-        x1, y1 = 10 + t * 2, 20 + t
-        x2, y2 = x1 + 12, y1 + 12
-        frame[y1:y2, x1:x2] = 200.0
-
+    for frame in frames_gray:
         diff = np.abs(frame - bg_model)
         mask = diff > threshold
         fg_pixels_history.append(int(mask.sum()))
-        bg_model = (1.0 - alpha) * bg_model + alpha * frame
+        bg_update = ~mask
+        bg_model[bg_update] = (1.0 - alpha) * bg_model[bg_update] + alpha * frame[bg_update]
 
         ys, xs = np.where(mask)
         if len(xs) > 0:
@@ -46,8 +53,10 @@ def run_beginner() -> dict:
                 matched_steps += 1
             prev_box = cur_box
 
+    num_frames = int(frames_gray.shape[0])
     return {
         "mode": "beginner",
+        "data_source": "data/sequences/conveyor_mot_frames.npz",
         "num_frames": num_frames,
         "mean_fg_pixels": round(float(np.mean(fg_pixels_history)), 2),
         "matched_steps": matched_steps,

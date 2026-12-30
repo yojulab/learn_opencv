@@ -1,39 +1,52 @@
 # learn_opencv — Part 2-4. 객체인식 & 트래킹
 
-클래식 모션 검출·칼만 필터 기반 SORT에서 출발해 외관 매칭·ROI 카운팅·MOTA 평가, 현대적 ByteTrack/BoT-SORT, 포즈 기반 행동 인식·HOTA 평가·비동기 멀티카메라 파이프라인까지 **오프라인 환경에서 재현 가능하도록** 구성한 실습 저장소입니다.
+클래식 모션 검출·칼만 필터 기반 SORT에서 출발해 외관 매칭(Color Hist + HOG)·Two-Stream 행동 분류·멀티스레드 큐·ROI/MOTA 평가, 현대적 ByteTrack/BoT-SORT/OC-SORT 비교, 포즈 기반 낙상/침입 인식·시공간 어텐션·HOTA 평가·비동기 멀티카메라 JSONL 파이프라인까지 **오프라인 실데이터 자산(`data/`) 기반**으로 재현 가능하도록 구성한 실습 저장소입니다.
 
 ## 커리큘럼 매핑 요약
 
-| 단원 | 폴더 | 핵심 주제 | 알고리즘/지표 |
-| :--- | :--- | :--- | :--- |
-| Ch 01 | `chapters/ch01_classic_motion_kalman_sort` | 모션 검출 & 클래식 SORT | 적응형 가우시안 배경 차분, Lucas-Kanade 광학 흐름, Kalman Filter, Hungarian IoU |
-| Ch 02 | `chapters/ch02_classic_appearance_roi_mota` | 외관 매칭, ROI & MOTA | 컬러 히스토그램 + 마할라노비스 게이팅, CCW 교차 라인 카운팅, Ray-Casting ROI, MOTA/MOTP/IDSW |
-| Ch 03 | `chapters/ch03_modern_bytetrack_botsort` | ByteTrack & BoT-SORT | 2단계(고/저신뢰도) 연관, Affine CMC, L2 정규화 Re-ID 코사인 융합 |
-| Ch 04 | `chapters/ch04_modern_pose_hota_async_pipeline` | 포즈 행동인식 & HOTA 비동기 | 관절 각도/속도 낙상 감지, IDF1/HOTA, Cross-Camera Re-ID, 비동기 프레임 큐 & JSON 로거 |
+| 단원 | 폴더 | 핵심 주제 | 알고리즘/지표 | 입력 자산 (`data/`) | 산출물 (`data/outputs/`) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Ch 01 | `chapters/ch01_classic_motion_kalman_sort` | 모션 검출 & 클래식 SORT | 적응형 가우시안 배경 차분, Lucas-Kanade 광학 흐름, Kalman Filter, Hungarian IoU | `sequences/conveyor_mot_frames.npz`, `sequences/mot_detections_and_gt.json` | `ch01_sort_report.json` |
+| Ch 02 | `chapters/ch02_classic_appearance_roi_mota` | 외관 매칭, ROI & MOTA | 컬러 히스토그램 + HOG, 마할라노비스 게이팅, Two-Stream 분류, 멀티스레드 큐, CCW 라인/ROI, MOTA/MOTP/IDSW | `sequences/conveyor_mot_frames.npz`, `sequences/mot_detections_and_gt.json` | `ch02_tracks_roi.png` |
+| Ch 03 | `chapters/ch03_modern_bytetrack_botsort` | ByteTrack, BoT-SORT & OC-SORT | SORT vs 2단계 연관 vs Affine CMC + Re-ID 융합 vs 속도 방향 일관성 비교 | `sequences/mot_detections_and_gt.json` | `ch03_mot_comparison.json` |
+| Ch 04 | `chapters/ch04_modern_pose_hota_async_pipeline` | 포즈 행동인식 & HOTA 비동기 | 17관절 낙상/침입 감지, 시공간 어텐션, IDF1/HOTA, Cross-Camera Re-ID, asyncio 큐 | `poses/worker_keypoints_seq.json` | `ch04_tracking_events.jsonl` |
+
+## 4가지 실행 모드 (4 Execution Modes)
+
+1. **데이터셋 생성(선택, 기본 커밋 자산 포함)**
+   ```bash
+   python -m shared.lecture_data
+   ```
+2. **직접 스크립트 실행 (`PYTHONPATH` 불필요)**
+   ```bash
+   python chapters/ch01_classic_motion_kalman_sort/01_beginner.py
+   python chapters/ch01_classic_motion_kalman_sort/02_expert.py
+   ```
+3. **자동 검증 테스트 (`pytest`)**
+   ```bash
+   pytest chapters -v
+   ```
+4. **Docker 컨테이너 실행**
+   ```bash
+   cd dockers && ./run.sh --profile app up -d --build
+   ./run.sh exec app pytest chapters -v
+   ```
 
 ## 전체 파이프라인 아키텍처
 
 ```mermaid
 flowchart LR
-    A["Ch01: Motion & SORT\n(BG Sub / LK / Kalman)"] --> B["Ch02: Appearance & ROI\n(Histogram / CCW / MOTA)"]
-    B --> C["Ch03: ByteTrack & BoT-SORT\n(2-Stage / CMC / Re-ID)"]
-    C --> D["Ch04: Pose, HOTA & Async\n(Action / Cross-Cam / Queue)"]
-```
-
-## Docker 3단계 빠른 시작
-
-```bash
-cd dockers
-./run.sh --profile app up -d --build
-./run.sh exec app pytest -v
+    A["Ch01: Motion & SORT\n(BG Sub / LK / Kalman)"] --> B["Ch02: Appearance & ROI\n(Hist+HOG / Thread / MOTA)"]
+    B --> C["Ch03: Modern MOT\n(ByteTrack / BoT-SORT / OC-SORT)"]
+    C --> D["Ch04: Pose, HOTA & Async\n(Action / Cross-Cam / JSONL)"]
 ```
 
 ## 실습 파일 가이드 (`01_beginner.py` vs `02_expert.py` vs `lab_minimal.ipynb`)
 
-- **`01_beginner.py`**: 핵심 원리를 최소 코드(40~70줄)로 확인하는 입문 스크립트 (`run_beginner() -> dict`)
-- **`02_expert.py`**: Pydantic/dataclass 검증, 정량 평가 지표, 예외/폴백 처리를 포함한 실무형 코드 (`run_expert() -> dict`)
+- **`01_beginner.py`**: 핵심 원리를 최소 코드로 확인하는 입문 스크립트 (`run_beginner() -> dict`)
+- **`02_expert.py`**: Pydantic/dataclass 검증, 정량 평가 지표, 산출물(`data/outputs/`) 저장을 포함한 실무형 코드 (`run_expert() -> dict`)
 - **`lab_minimal.ipynb`**: Markdown 설명과 입문·전문가 실행 비교 셀로 구성된 경량 노트북
-- **`test_chXX.py`**: 오프라인에서 핵심 수치 불변식을 자동 검증하는 pytest 테스트
+- **`test_chXX.py`**: 오프라인에서 핵심 수치 불변식 및 산출물 생성을 자동 검증하는 pytest 테스트
 
 ---
 

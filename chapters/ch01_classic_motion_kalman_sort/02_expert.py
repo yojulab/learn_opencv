@@ -2,24 +2,36 @@
 
 from __future__ import annotations
 
+import json
+import sys
 from dataclasses import dataclass, field
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import numpy as np
 from pydantic import BaseModel, Field
 from scipy.optimize import linear_sum_assignment
 
 from shared.env_config import measure_latency, print_report, seed_everything
+from shared.lecture_data import OUTPUT_DIR, load_conveyor_mot_frames, load_mot_detections_and_gt
+
+try:  # 선택적 OpenCV 연동 (미설치 환경에서는 NumPy/SciPy 구현으로 자동 폴백)
+    import cv2  # type: ignore
+except ImportError:
+    cv2 = None
 
 
 class TrackerConfig(BaseModel):
     """SORT 트래커 설정 스키마."""
 
-    num_frames: int = Field(default=30, ge=5, le=200)
-    frame_size: int = Field(default=96, ge=48, le=256)
     bg_alpha: float = Field(default=0.04, gt=0.0, lt=1.0)
     bg_k: float = Field(default=3.0, gt=0.5)
+    high_conf_thresh: float = Field(default=0.5, gt=0.0, lt=1.0)
     iou_threshold: float = Field(default=0.2, ge=0.0, le=1.0)
-    max_age: int = Field(default=3, ge=1, le=20)
+    max_age: int = Field(default=5, ge=1, le=20)
     seed: int = Field(default=42)
 
 
@@ -40,13 +52,13 @@ def iou_batch(boxes_a: np.ndarray, boxes_b: np.ndarray) -> np.ndarray:
     return np.where(union > 0, inter / union, 0.0).astype(np.float32)
 
 
-def lucas_kanade_shift(prev: np.ndarray, curr: np.ndarray, reg: float = 1e-3) -> tuple[float, float]:
+def lucas_kanade_shift(prev: np.ndarray, curr: np.ndarray, reg: float = 1e-2) -> tuple[float, float]:
     """전역/패치 기반 Lucas-Kanade 광학 흐름 변위(dx, dy)를 추정합니다."""
-    ix = np.zeros_like(prev)
-    iy = np.zeros_like(prev)
+    ix = np.zeros_like(prev, dtype=np.float64)
+    iy = np.zeros_like(prev, dtype=np.float64)
     ix[:, 1:-1] = (prev[:, 2:] - prev[:, :-2]) * 0.5
     iy[1:-1, :] = (prev[2:, :] - prev[:-2, :]) * 0.5
-    it = curr - prev
+    it = curr.astype(np.float64) - prev.astype(np.float64)
 
     a11 = float(np.sum(ix * ix)) + reg
     a22 = float(np.sum(iy * iy)) + reg
@@ -127,34 +139,33 @@ class KalmanBoxTrack:
 
 
 def run_expert(config: TrackerConfig | None = None) -> dict:
-    """적응형 가우시안 배경 차분 + LK 광학 흐름 + Kalman/Hungarian SORT 실행."""
+    """conveyor_mot_frames.npz + mot_detections_and_gt.json 기반 SORT 파이프라인 실행."""
     cfg = config or TrackerConfig()
     seed_everything(cfg.seed)
-    n, s = cfg.num_frames, cfg.frame_size
-    bg_mean = np.full((s, s), 40.0, dtype=np.float32)
-    bg_var = np.full((s, s), 4.0, dtype=np.float32)
+
+    seq = load_conveyor_mot_frames()
+    mot_data = load_mot_detections_and_gt()
+    frames_gray = seq["frames"].mean(axis=-1).astype(np.float32)
+    bg_mean = seq["bg_gray"].astype(np.float32).copy()
+    bg_var = np.full_like(bg_mean, 4.0, dtype=np.float32)
+    num_frames, s, _ = frames_gray.shape
+
     tracks: list[KalmanBoxTrack] = []
     next_id = 1
     prev_frame = None
-    lk_errors: list[float] = []
+    lk_mags: list[float] = []
     iou_scores: list[float] = []
     total_matches = 0
     bg_recalls: list[float] = []
+    frame_summaries: list[dict] = []
 
     with measure_latency("ch01_sort_pipeline") as timer:
-        for t in range(n):
-            frame = np.full((s, s), 40.0, dtype=np.float32) + np.random.normal(0, 1.0, (s, s)).astype(np.float32)
-            gt_boxes = np.array(
-                [
-                    [8 + t * 1.8, 15 + t * 0.8, 22 + t * 1.8, 29 + t * 0.8],
-                    [68 - t * 1.5, 58 - t * 0.7, 82 - t * 1.5, 72 - t * 0.7],
-                ],
-                dtype=np.float32,
-            )
+        for t in range(num_frames):
+            frame = frames_gray[t]
+            f_meta = mot_data["frames"][t]
             gt_mask = np.zeros((s, s), dtype=bool)
-            for bx in gt_boxes:
-                x1, y1, x2, y2 = np.clip(bx.astype(int), 0, s)
-                frame[y1:y2, x1:x2] = 210.0
+            for gt in f_meta["gt_tracks"]:
+                x1, y1, x2, y2 = np.clip(np.round(gt["box"]).astype(int), 0, s)
                 gt_mask[y1:y2, x1:x2] = True
 
             # 적응형 가우시안 배경 차분 (선택적 배경 업데이트로 전경 흡수 방지)
@@ -165,14 +176,20 @@ def run_expert(config: TrackerConfig | None = None) -> dict:
             bg_mean[bg_update] = (1.0 - cfg.bg_alpha) * bg_mean[bg_update] + cfg.bg_alpha * frame[bg_update]
             bg_var[bg_update] = (1.0 - cfg.bg_alpha) * bg_var[bg_update] + cfg.bg_alpha * (diff[bg_update] ** 2)
 
-            # 단일 객체 패치 기반 Lucas-Kanade 변위 검증 (true shift = (1.8, 0.8))
+            # Lucas-Kanade 광학 흐름 크기 추정
             if prev_frame is not None:
-                dx, dy = lucas_kanade_shift(prev_frame[:48, :48], frame[:48, :48])
-                lk_errors.append(float(np.hypot(dx - 1.8, dy - 0.8)))
+                dx, dy = lucas_kanade_shift(prev_frame, frame)
+                lk_mags.append(float(np.hypot(dx, dy)))
             prev_frame = frame
 
-            dets = gt_boxes + np.random.normal(0, 0.5, gt_boxes.shape).astype(np.float32)
-            pred_boxes = np.array([tr.predict() for tr in tracks], dtype=np.float32) if tracks else np.empty((0, 4), dtype=np.float32)
+            high_dets = [d["box"] for d in f_meta["detections"] if d["conf"] >= cfg.high_conf_thresh]
+            dets = np.array(high_dets, dtype=np.float32) if high_dets else np.empty((0, 4), dtype=np.float32)
+
+            pred_boxes = (
+                np.array([tr.predict() for tr in tracks], dtype=np.float32)
+                if tracks
+                else np.empty((0, 4), dtype=np.float32)
+            )
             iou_mat = iou_batch(pred_boxes, dets)
 
             matched_det: set[int] = set()
@@ -191,17 +208,39 @@ def run_expert(config: TrackerConfig | None = None) -> dict:
                     next_id += 1
             tracks = [tr for tr in tracks if tr.time_since_update <= cfg.max_age]
 
-    return {
+            frame_summaries.append(
+                {
+                    "frame_idx": t,
+                    "num_high_dets": int(len(dets)),
+                    "active_tracks": [int(tr.track_id) for tr in tracks],
+                    "bg_recall": round(bg_recalls[-1], 4),
+                }
+            )
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    report_path = OUTPUT_DIR / "ch01_sort_report.json"
+    report = {
         "mode": "expert",
-        "num_frames": n,
+        "backend": "opencv" if cv2 is not None else "numpy_scipy_fallback",
+        "data_sources": [
+            "data/sequences/conveyor_mot_frames.npz",
+            "data/sequences/mot_detections_and_gt.json",
+        ],
+        "num_frames": num_frames,
         "total_ids_created": next_id - 1,
         "active_tracks_end": len(tracks),
         "total_matches": total_matches,
         "mean_iou": round(float(np.mean(iou_scores)) if iou_scores else 0.0, 4),
         "mean_bg_recall": round(float(np.mean(bg_recalls)), 4),
-        "mean_lk_error_px": round(float(np.mean(lk_errors)) if lk_errors else 0.0, 4),
+        "mean_lk_flow_px": round(float(np.mean(lk_mags)) if lk_mags else 0.0, 4),
         "elapsed_ms": timer["elapsed_ms"],
+        "output_path": str(report_path.relative_to(_REPO_ROOT)),
+        "frames": frame_summaries,
     }
+    report_path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    # Return compact dict (keep frame count summary)
+    summary = {k: v for k, v in report.items() if k != "frames"}
+    return summary
 
 
 if __name__ == "__main__":

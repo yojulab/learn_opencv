@@ -1,10 +1,18 @@
-"""Ch03 Beginner: ByteTrack 2단계 연관 (고신뢰도 1차 + 저신뢰도 2차 복구)."""
+"""Ch03 Beginner: ByteTrack 2단계 연관 (오프라인 가려짐 프레임 고신뢰도 1차 + 저신뢰도 2차 복구)."""
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import numpy as np
 
 from shared.env_config import print_report
+from shared.lecture_data import load_mot_detections_and_gt
 
 
 def iou(a: np.ndarray, b: np.ndarray) -> float:
@@ -18,10 +26,14 @@ def iou(a: np.ndarray, b: np.ndarray) -> float:
 
 
 def run_beginner() -> dict:
-    tracks = {1: np.array([10, 10, 30, 30], float), 2: np.array([50, 50, 70, 70], float)}
+    mot = load_mot_detections_and_gt()
+    # Frame 12: Track 2 is occluded (low-conf detection)
+    prev_frame = mot["frames"][11]
+    curr_frame = mot["frames"][12]
+    tracks = {gt["track_id"]: np.array(gt["box"], dtype=float) for gt in prev_frame["gt_tracks"]}
     detections = [
-        {"box": np.array([11, 11, 31, 31], float), "conf": 0.88},  # Track 1 high-conf
-        {"box": np.array([51, 49, 71, 69], float), "conf": 0.25},  # Track 2 occluded low-conf
+        {"box": np.array(d["box"], dtype=float), "conf": float(d["conf"])}
+        for d in curr_frame["detections"]
     ]
     high_thresh, iou_thresh = 0.5, 0.3
 
@@ -43,6 +55,8 @@ def run_beginner() -> dict:
 
     return {
         "mode": "beginner",
+        "data_source": "data/sequences/mot_detections_and_gt.json",
+        "frame_idx": 12,
         "matched_stage1": matched_stage1,
         "recovered_stage2": recovered_stage2,
         "total_maintained": len(matched_stage1) + len(recovered_stage2),

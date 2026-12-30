@@ -1,10 +1,18 @@
-"""Ch02 Beginner: 컬러 히스토그램 유사도 & CCW 가상선 교차 카운팅."""
+"""Ch02 Beginner: 오프라인 패치 컬러 히스토그램 유사도 & CCW 가상선 교차 카운팅."""
 
 from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
 import numpy as np
 
 from shared.env_config import print_report, seed_everything
+from shared.lecture_data import load_conveyor_mot_frames, load_mot_detections_and_gt
 
 
 def color_histogram(patch: np.ndarray, bins: int = 8) -> np.ndarray:
@@ -29,26 +37,37 @@ def segments_intersect(
     return (ccw(p1, q1, q2) * ccw(p2, q1, q2) < 0) and (ccw(p1, p2, q1) * ccw(p1, p2, q2) < 0)
 
 
+def _crop_box(frame: np.ndarray, box: list[float]) -> np.ndarray:
+    h, w, _ = frame.shape
+    x1, y1 = int(np.clip(np.floor(box[0]), 0, w - 1)), int(np.clip(np.floor(box[1]), 0, h - 1))
+    x2, y2 = int(np.clip(np.ceil(box[2]), x1 + 1, w)), int(np.clip(np.ceil(box[3]), y1 + 1, h))
+    return frame[y1:y2, x1:x2]
+
+
 def run_beginner() -> dict:
     seed_everything(42)
-    red_a = np.clip(np.random.normal([220, 40, 40], 10, (16, 16, 3)), 0, 255)
-    red_b = np.clip(np.random.normal([215, 45, 45], 12, (16, 16, 3)), 0, 255)
-    blue = np.clip(np.random.normal([30, 50, 220], 10, (16, 16, 3)), 0, 255)
+    seq = load_conveyor_mot_frames()
+    mot = load_mot_detections_and_gt()
+    frames = seq["frames"]
 
-    ha, hb, hc = color_histogram(red_a), color_histogram(red_b), color_histogram(blue)
+    f0_gt = mot["frames"][0]["gt_tracks"]
+    f1_gt = mot["frames"][1]["gt_tracks"]
+    ha = color_histogram(_crop_box(frames[0], f0_gt[0]["box"]))
+    hb = color_histogram(_crop_box(frames[1], f1_gt[0]["box"]))
+    hc = color_histogram(_crop_box(frames[0], f0_gt[2]["box"]))
     sim_same = float(np.dot(ha, hb))
     sim_diff = float(np.dot(ha, hc))
 
-    gate = ((0.0, 50.0), (100.0, 50.0))
-    trajectories = [
-        [(20.0, 30.0), (20.0, 70.0)],
-        [(60.0, 80.0), (60.0, 20.0)],
-        [(80.0, 10.0), (80.0, 40.0)],
-    ]
-    cross_count = sum(1 for p1, p2 in trajectories if segments_intersect(p1, p2, gate[0], gate[1]))
+    gate = (tuple(mot["virtual_line"][0]), tuple(mot["virtual_line"][1]))
+    cross_count = 0
+    for tid in (1, 2, 3):
+        pts = [tuple(gt["center"]) for fr in mot["frames"] for gt in fr["gt_tracks"] if gt["track_id"] == tid]
+        if any(segments_intersect(pts[i], pts[i + 1], gate[0], gate[1]) for i in range(len(pts) - 1)):
+            cross_count += 1
 
     return {
         "mode": "beginner",
+        "data_source": "data/sequences/conveyor_mot_frames.npz",
         "sim_same_color": round(sim_same, 4),
         "sim_diff_color": round(sim_diff, 4),
         "line_cross_count": cross_count,
