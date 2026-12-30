@@ -1,0 +1,14 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: dockers/Dockerfile.app
+    container_name: ${PROJECT_NAME:-learn_opencv}_app
+    profiles: ["app", "all"]
+    env_file:
+      - .env.docker
+    volumes:
+      - ..:/apps/learn_opencv
+    working_dir: /apps/learn_opencv
+    stdin_open: true
+    tty: true
