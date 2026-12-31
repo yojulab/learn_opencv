@@ -68,6 +68,16 @@ python chapters/ch01_foundation_contour_cascade_and_hsv_tracking/02_expert.py
 pytest chapters -v
 ```
 
+### 기능별 세분화 실습 스크립트 (`step01_*.py` ~ `step04_*.py`)
+모든 챕터(`ch00`~`ch05`)는 기존의 `01_beginner.py`, `02_expert.py`, `lab_minimal.ipynb` 구성을 그대로 유지하면서, 핵심 개념을 기능 단위로 분리해 즉시 단독 실행할 수 있는 **4개의 독립 실습 스크립트(`step01_*.py` ~ `step04_*.py`)** 와 한국어 학습 주석을 함께 제공합니다.
+
+```bash
+# 예시: 특정 단원의 개별 기능만 단독 실행
+python chapters/ch03_classic_appearance_roi_mota/step01_color_hist_and_hog_reid.py
+python chapters/ch04_modern_bytetrack_botsort/step01_bytetrack_two_stage_assoc.py
+python chapters/ch05_modern_pose_hota_async_pipeline/step03_hota_idf1_and_crosscam_reid.py
+```
+
 ### 파트 공통 Docker 컨테이너 실행 (`part2_dl_app`)
 상세 가이드는 [`dockers/README.md`](./dockers/README.md)를 참고하세요.
 ```bash

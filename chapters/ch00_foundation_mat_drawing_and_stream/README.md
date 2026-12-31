@@ -23,7 +23,15 @@
 - **`02_expert.py`**: Pydantic 설정(`MatStreamConfig`)으로 `INTER_NEAREST` vs `INTER_LINEAR` MAE를 비교하고, `opencv_logo.png` Bitwise 합성(`08.bitwise_overlap.py`)과 ROI 주석 오버레이, 키프레임 추출 결과를 `data/outputs/ch00_opencv_mat_bitwise_grid.png`로 저장합니다.
 - **`lab_minimal.ipynb`**: 4셀 경량 노트북으로 입문·전문가 실행 결과를 나란히 확인합니다.
 
-## 5. Docker & 로컬 실행 방법
+## 5. 기능별 독립 실행 스크립트 (`step01` ~ `step04`)
+| 파일 | 핵심 기능 | 직접 실행 명령 |
+| :--- | :--- | :--- |
+| `step01_mat_channels_and_roi.py` | `lena.png` Mat 메모리 구조, RGB↔BGR 채널 순서, 중앙 ROI 슬라이싱 | `python chapters/ch00_foundation_mat_drawing_and_stream/step01_mat_channels_and_roi.py` |
+| `step02_resize_interpolation_drawing.py` | `INTER_NEAREST` vs `INTER_LINEAR` 보간법 MAE 비교 및 도형·텍스트 주석 드로잉 | `python chapters/ch00_foundation_mat_drawing_and_stream/step02_resize_interpolation_drawing.py` |
+| `step03_bitwise_mask_compositing.py` | `opencv_logo.png` 배경 밝기 자동 판별 마스크 생성 및 Bitwise 무손실 로고 합성 | `python chapters/ch00_foundation_mat_drawing_and_stream/step03_bitwise_mask_compositing.py` |
+| `step04_video_stream_keyframes.py` | `roadway_01.mp4` FPS·해상도·프레임 수 추출 및 키프레임 밝기 통계 | `python chapters/ch00_foundation_mat_drawing_and_stream/step04_video_stream_keyframes.py` |
+
+## 6. Docker & 로컬 실행 방법
 ```bash
 python chapters/ch00_foundation_mat_drawing_and_stream/01_beginner.py
 python chapters/ch00_foundation_mat_drawing_and_stream/02_expert.py

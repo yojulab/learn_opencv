@@ -33,3 +33,16 @@ def test_ch00_expert() -> None:
     assert 0.0 < res["logo_mask_coverage"] < 1.0
     assert res["video_props"]["frame_count"] >= 1
     assert (CH_DIR.parent.parent / res["saved_preview"]).exists()
+
+
+def test_ch00_granular_steps() -> None:
+    step_files = sorted(CH_DIR.glob("step*.py"))
+    assert len(step_files) == 4
+    for path in step_files:
+        spec = spec_from_file_location(f"ch00_ocv_{path.stem}", path)
+        assert spec and spec.loader
+        mod = module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        res = mod.run_step()
+        assert isinstance(res, dict) and len(res) >= 3

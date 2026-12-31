@@ -24,3 +24,21 @@ def test_ch01_beginner_and_expert() -> None:
     assert e_res["mean_iou"] >= 0.55
     assert e_res["mean_bg_recall"] >= 0.75
     assert (OUTPUT_DIR / "ch01_sort_report.json").exists()
+
+
+def test_ch02_granular_steps() -> None:
+    import sys
+    from importlib.util import module_from_spec, spec_from_file_location
+    from pathlib import Path
+
+    CH_DIR = Path(__file__).resolve().parent
+    step_files = sorted(CH_DIR.glob("step*.py"))
+    assert len(step_files) == 4
+    for path in step_files:
+        spec = spec_from_file_location(f"ch02_ocv_{path.stem}", path)
+        assert spec and spec.loader
+        mod = module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        res = mod.run_step()
+        assert isinstance(res, dict) and len(res) >= 3

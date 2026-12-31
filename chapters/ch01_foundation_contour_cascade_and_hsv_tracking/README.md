@@ -26,7 +26,15 @@
 - **`02_expert.py`**: Pydantic 설정(`FoundationDetectionConfig`)으로 도형별 카운트, 차선 선분 수, Haar 얼굴 검출, CamShift 이동 변위(px)를 계산하고 `data/outputs/ch01_detection_and_camshift_grid.png`로 저장합니다.
 - **`lab_minimal.ipynb`**: 4셀 경량 노트북으로 입문·전문가 함수를 비교 실행합니다.
 
-## 5. Docker & 로컬 실행 방법
+## 5. 기능별 독립 실행 스크립트 (`step01` ~ `step04`)
+| 파일 | 핵심 기능 | 직접 실행 명령 |
+| :--- | :--- | :--- |
+| `step01_contour_polygon_shapes.py` | `shapes.png` 외곽선 추출 및 `approxPolyDP` 꼭짓점·원형도 기반 도형 분류 | `python chapters/ch01_foundation_contour_cascade_and_hsv_tracking/step01_contour_polygon_shapes.py` |
+| `step02_road_lane_roi_houghp.py` | Canny 에지 + 삼각 차로 ROI 마스킹 + `HoughLinesP` 선분 검출(OpenCV 4/5 호환) | `python chapters/ch01_foundation_contour_cascade_and_hsv_tracking/step02_road_lane_roi_houghp.py` |
+| `step03_face_detection_haar.py` | `faces.jpg` Haar Cascade 얼굴 검출(OpenCV 5.x/무설치 피부색 폴백 포함) | `python chapters/ch01_foundation_contour_cascade_and_hsv_tracking/step03_face_detection_haar.py` |
+| `step04_hsv_inrange_and_camshift.py` | `conveyor_mot_frames.npz` 적색 HSV `inRange` + CamShift/무게중심 단일 추적 | `python chapters/ch01_foundation_contour_cascade_and_hsv_tracking/step04_hsv_inrange_and_camshift.py` |
+
+## 6. Docker & 로컬 실행 방법
 ```bash
 python chapters/ch01_foundation_contour_cascade_and_hsv_tracking/01_beginner.py
 python chapters/ch01_foundation_contour_cascade_and_hsv_tracking/02_expert.py

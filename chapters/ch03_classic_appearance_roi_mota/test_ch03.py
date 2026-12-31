@@ -1,8 +1,13 @@
 """Ch02 pytest 검증."""
 
 import importlib
+import importlib.util
+import sys
+from pathlib import Path
 
 from shared.lecture_data import OUTPUT_DIR
+
+CH_DIR = Path(__file__).resolve().parent
 
 
 def test_ch02_beginner_and_expert() -> None:
@@ -26,3 +31,17 @@ def test_ch02_beginner_and_expert() -> None:
     assert e_res["multithread"]["processed_frames"] == 30
     assert 0.5 <= e_res["mota"] <= 1.0
     assert (OUTPUT_DIR / "ch02_tracks_roi.png").exists()
+
+
+def test_ch03_granular_steps() -> None:
+    step_files = sorted(CH_DIR.glob("step*.py"))
+    assert len(step_files) == 4
+    for path in step_files:
+        spec = importlib.util.spec_from_file_location(f"test_{CH_DIR.name}_{path.stem}", path)
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        spec.loader.exec_module(mod)
+        res = mod.run_step()
+        assert isinstance(res, dict) and len(res) >= 3
+
