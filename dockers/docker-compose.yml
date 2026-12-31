@@ -14,8 +14,17 @@ services:
     profiles: ["app", "all"]
     env_file:
       - .env.docker
+    environment:
+      DISPLAY: ${DISPLAY:-host.docker.internal:0.0}
+      QT_X11_NO_MITSHM: ${QT_X11_NO_MITSHM:-1}
+      LIBGL_ALWAYS_INDIRECT: ${LIBGL_ALWAYS_INDIRECT:-1}
+      LECTURE_VISUAL_MODE: ${LECTURE_VISUAL_MODE:-auto}
+      LECTURE_WAITKEY_MS: ${LECTURE_WAITKEY_MS:-1500}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - part2_dl_apps:/apps
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
     working_dir: /apps
     stdin_open: true
     tty: true

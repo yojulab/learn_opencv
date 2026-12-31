@@ -8,8 +8,16 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
+# Antigravity IDE 연동(procps) + OpenCV imshow()/Qt/X11 GUI 표시용 시스템 라이브러리
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git curl wget gcc g++ libglib2.0-0 locales ca-certificates \
+    git curl wget gcc g++ locales ca-certificates \
+    procps \
+    libgl1 libglib2.0-0 libsm6 libxext6 libxrender1 \
+    libx11-6 libx11-xcb1 libxcb1 libxcb-icccm4 libxcb-image0 \
+    libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 \
+    libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxcb-xinerama0 \
+    libxcb-xkb1 libxkbcommon-x11-0 libxkbcommon0 \
+    libfontconfig1 libfreetype6 libdbus-1-3 x11-xserver-utils \
     && ln -snf /usr/share/zoneinfo/$TZ /etc/localtime \
     && echo $TZ > /etc/timezone \
     && sed -i '/ko_KR.UTF-8/s/^# //g' /etc/locale.gen \
@@ -18,12 +26,13 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 RUN pip install --no-cache-dir --upgrade pip uv
 
-# Part 2 (5 repos) unified dependencies installed globally so any cloned repo runs immediately
+# Part 2 (5 repos) unified dependencies: GUI-enabled opencv-python + matplotlib included
 RUN uv pip install --system --no-cache \
     "numpy>=1.26.0" \
     "scipy>=1.12.0" \
     "pillow>=10.0.0" \
-    "opencv-python-headless>=4.9.0" \
+    "opencv-python>=4.10.0,<5.0.0" \
+    "matplotlib>=3.8.0" \
     "pydantic>=2.7.0" \
     "python-dotenv>=1.0.1" \
     "httpx>=0.27.0" \
