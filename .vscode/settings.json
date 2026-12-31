@@ -1,0 +1,10 @@
+{
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": [
+        "chapters"
+    ],
+    "python.analysis.extraPaths": [
+        "."
+    ],
+    "files.encoding": "utf8"
+}

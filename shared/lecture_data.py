@@ -11,10 +11,14 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
 OUTPUT_DIR = DATA_DIR / "outputs"
+IMAGES_DIR = DATA_DIR / "images"
+VIDEOS_DIR = DATA_DIR / "videos"
+HAAR_DIR = DATA_DIR / "haar_cascades"
 SEQUENCES_DIR = DATA_DIR / "sequences"
 POSES_DIR = DATA_DIR / "poses"
 
@@ -352,6 +356,75 @@ def load_worker_keypoints_seq() -> dict[str, Any]:
     """worker_keypoints_seq.json 데이터를 로드합니다."""
     ensure_lecture_data()
     return json.loads(POSES_JSON_PATH.read_text(encoding="utf-8"))
+
+
+def load_sample_image(filename: str, as_bgr: bool = False) -> np.ndarray:
+    """data/images/ 내 실습 이미지를 RGB(기본) 또는 BGR uint8 배열로 로드합니다."""
+    path = IMAGES_DIR / filename
+    if not path.exists():
+        raise FileNotFoundError(f"Sample image not found: {path}")
+    rgb = np.asarray(Image.open(path).convert("RGB"), dtype=np.uint8)
+    return rgb[..., ::-1].copy() if as_bgr else rgb
+
+
+def inspect_video_stream(filename: str = "roadway_01.mp4", sample_count: int = 3) -> dict[str, Any]:
+    """data/videos/ 비디오 파일의 속성(FPS, 프레임 수, 해상도)과 대표 프레임을 추출합니다.
+
+    OpenCV(cv2.VideoCapture)가 설치되어 있으면 실제 디코딩을 수행하고,
+    최소 오프라인 환경에서는 파일 크기 및 합성 대체 프레임을 반환합니다.
+    """
+    path = VIDEOS_DIR / filename
+    if not path.exists():
+        raise FileNotFoundError(f"Sample video not found: {path}")
+    size_bytes = path.stat().st_size
+
+    try:
+        import cv2  # type: ignore[import-not-found]
+    except ImportError:
+        cv2 = None
+
+    if cv2 is not None:
+        cap = cv2.VideoCapture(str(path))
+        if cap.isOpened():
+            fps = float(cap.get(cv2.CAP_PROP_FPS) or 0.0)
+            frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0)
+            width = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH) or 0)
+            height = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT) or 0)
+            frames: list[np.ndarray] = []
+            step = max(1, frame_count // max(1, sample_count))
+            for idx in range(0, max(1, frame_count), step):
+                if len(frames) >= sample_count:
+                    break
+                cap.set(cv2.CAP_PROP_POS_FRAMES, idx)
+                ok, frame_bgr = cap.read()
+                if ok and frame_bgr is not None:
+                    frames.append(cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB))
+            cap.release()
+            if frames:
+                return {
+                    "backend": f"opencv-{cv2.__version__}",
+                    "path": f"data/videos/{filename}",
+                    "size_bytes": size_bytes,
+                    "fps": round(fps, 2),
+                    "frame_count": frame_count,
+                    "width": width,
+                    "height": height,
+                    "frames_rgb": frames,
+                }
+
+    # Minimal offline fallback when cv2 is not installed
+    seq = load_conveyor_mot_frames()["frames"]
+    indices = np.linspace(0, len(seq) - 1, num=max(1, sample_count), dtype=int)
+    return {
+        "backend": "fallback-metadata-and-seq",
+        "path": f"data/videos/{filename}",
+        "size_bytes": size_bytes,
+        "fps": 30.0,
+        "frame_count": int(len(seq)),
+        "width": int(seq.shape[2]),
+        "height": int(seq.shape[1]),
+        "frames_rgb": [seq[i] for i in indices],
+    }
 
 
 def main() -> None:

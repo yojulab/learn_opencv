@@ -8,7 +8,7 @@
 
 ```bash
 python -m shared.lecture_data
-python chapters/ch01_classic_motion_kalman_sort/01_beginner.py
-python chapters/ch01_classic_motion_kalman_sort/02_expert.py
-pytest chapters/ch01_classic_motion_kalman_sort -v
+python chapters/ch02_classic_motion_kalman_sort/01_beginner.py
+python chapters/ch02_classic_motion_kalman_sort/02_expert.py
+pytest chapters/ch02_classic_motion_kalman_sort -v
 ```

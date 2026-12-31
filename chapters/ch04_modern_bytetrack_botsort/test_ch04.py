@@ -6,8 +6,8 @@ from shared.lecture_data import OUTPUT_DIR
 
 
 def test_ch03_beginner_and_expert() -> None:
-    beginner = importlib.import_module("chapters.ch03_modern_bytetrack_botsort.01_beginner")
-    expert = importlib.import_module("chapters.ch03_modern_bytetrack_botsort.02_expert")
+    beginner = importlib.import_module("chapters.ch04_modern_bytetrack_botsort.01_beginner")
+    expert = importlib.import_module("chapters.ch04_modern_bytetrack_botsort.02_expert")
 
     b_res = beginner.run_beginner()
     assert isinstance(b_res, dict)

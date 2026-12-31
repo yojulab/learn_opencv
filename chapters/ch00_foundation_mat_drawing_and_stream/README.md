@@ -1,0 +1,34 @@
+# ch00. OpenCV Mat · ROI · Bitwise 합성 · 비디오 스트림 (입문 기초 1)
+
+## 1. 학습 목표
+- OpenCV `Mat`(NumPy `ndarray`)의 `shape`/`dtype`/BGR↔RGB 채널 구조를 실제 이미지(`lena.png`, `opencv_logo.png`)로 이해합니다.
+- ROI 슬라이싱, 보간법(`INTER_NEAREST` vs `INTER_LINEAR`), 도형/텍스트 드로잉, Bitwise 마스크 합성(`bitwise_and`/`or`/`xor`/`not`)을 익힙니다.
+- `cv2.VideoCapture`(`data/videos/roadway_01.mp4`)로 영상 스트림 속성(FPS, 해상도, 총 프레임 수)과 대표 키프레임을 추출합니다.
+
+## 2. 실습 데이터 (`data/`)
+| 경로 | 설명 |
+| :--- | :--- |
+| `data/images/lena.png` | 채널·ROI·보간법·오버레이 기본 실습 이미지 |
+| `data/images/opencv_logo.png` | Bitwise 마스크 합성용 로고 이미지 |
+| `data/videos/roadway_01.mp4` | 스트림 속성 추출·키프레임 샘플링용 도로 주행 영상 |
+
+## 3. 고전/기초 vs 심화/실무 및 타 저장소 상호 연계
+| 구분 | 본 챕터(`learn_opencv/ch00`) | 연계 저장소(`learn_computervision/ch00`~`ch01`) |
+| :--- | :--- | :--- |
+| **핵심 내용** | OpenCV `Mat` I/O, ROI, 도형, Bitwise 로고 합성, 비디오 스트림 | 휘도 형성($I=L\times R$), 표본화/양자화, 합성곱 커널, 색공간/CLAHE/이진화 |
+| **다음 단계** | [`ch01_foundation_contour_cascade_and_hsv_tracking`](../ch01_foundation_contour_cascade_and_hsv_tracking/README.md) | `ch02_classic_edge_morphology_homography` |
+
+## 4. 초급 / 전문가 코드 설명
+- **`01_beginner.py`**: `lena.png`의 RGB/BGR 채널 차이, `07.bitwise_op.py` 기반 AND/OR/XOR 픽셀 수, `roadway_01.mp4` 스트림 속성을 최소 코드로 확인합니다.
+- **`02_expert.py`**: Pydantic 설정(`MatStreamConfig`)으로 `INTER_NEAREST` vs `INTER_LINEAR` MAE를 비교하고, `opencv_logo.png` Bitwise 합성(`08.bitwise_overlap.py`)과 ROI 주석 오버레이, 키프레임 추출 결과를 `data/outputs/ch00_opencv_mat_bitwise_grid.png`로 저장합니다.
+- **`lab_minimal.ipynb`**: 4셀 경량 노트북으로 입문·전문가 실행 결과를 나란히 확인합니다.
+
+## 5. Docker & 로컬 실행 방법
+```bash
+python chapters/ch00_foundation_mat_drawing_and_stream/01_beginner.py
+python chapters/ch00_foundation_mat_drawing_and_stream/02_expert.py
+pytest chapters/ch00_foundation_mat_drawing_and_stream/test_ch00.py -v
+
+# 파트 공통 Docker 컨테이너 (part2_dl_app, 실제 cv2 사용)
+docker exec -w /apps/learn_opencv part2_dl_app pytest chapters/ch00_foundation_mat_drawing_and_stream/test_ch00.py -v
+```

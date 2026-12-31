@@ -8,7 +8,7 @@
 
 ```bash
 python -m shared.lecture_data
-python chapters/ch03_modern_bytetrack_botsort/01_beginner.py
-python chapters/ch03_modern_bytetrack_botsort/02_expert.py
-pytest chapters/ch03_modern_bytetrack_botsort -v
+python chapters/ch04_modern_bytetrack_botsort/01_beginner.py
+python chapters/ch04_modern_bytetrack_botsort/02_expert.py
+pytest chapters/ch04_modern_bytetrack_botsort -v
 ```

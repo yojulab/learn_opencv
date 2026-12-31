@@ -6,8 +6,8 @@ from shared.lecture_data import OUTPUT_DIR
 
 
 def test_ch01_beginner_and_expert() -> None:
-    beginner = importlib.import_module("chapters.ch01_classic_motion_kalman_sort.01_beginner")
-    expert = importlib.import_module("chapters.ch01_classic_motion_kalman_sort.02_expert")
+    beginner = importlib.import_module("chapters.ch02_classic_motion_kalman_sort.01_beginner")
+    expert = importlib.import_module("chapters.ch02_classic_motion_kalman_sort.02_expert")
 
     b_res = beginner.run_beginner()
     assert isinstance(b_res, dict)

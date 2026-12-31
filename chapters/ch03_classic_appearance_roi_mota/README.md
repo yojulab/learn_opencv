@@ -8,7 +8,7 @@
 
 ```bash
 python -m shared.lecture_data
-python chapters/ch02_classic_appearance_roi_mota/01_beginner.py
-python chapters/ch02_classic_appearance_roi_mota/02_expert.py
-pytest chapters/ch02_classic_appearance_roi_mota -v
+python chapters/ch03_classic_appearance_roi_mota/01_beginner.py
+python chapters/ch03_classic_appearance_roi_mota/02_expert.py
+pytest chapters/ch03_classic_appearance_roi_mota -v
 ```

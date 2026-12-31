@@ -6,8 +6,8 @@ from shared.lecture_data import OUTPUT_DIR
 
 
 def test_ch02_beginner_and_expert() -> None:
-    beginner = importlib.import_module("chapters.ch02_classic_appearance_roi_mota.01_beginner")
-    expert = importlib.import_module("chapters.ch02_classic_appearance_roi_mota.02_expert")
+    beginner = importlib.import_module("chapters.ch03_classic_appearance_roi_mota.01_beginner")
+    expert = importlib.import_module("chapters.ch03_classic_appearance_roi_mota.02_expert")
 
     b_res = beginner.run_beginner()
     assert isinstance(b_res, dict)

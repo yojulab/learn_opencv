@@ -8,7 +8,7 @@
 
 ```bash
 python -m shared.lecture_data
-python chapters/ch04_modern_pose_hota_async_pipeline/01_beginner.py
-python chapters/ch04_modern_pose_hota_async_pipeline/02_expert.py
-pytest chapters/ch04_modern_pose_hota_async_pipeline -v
+python chapters/ch05_modern_pose_hota_async_pipeline/01_beginner.py
+python chapters/ch05_modern_pose_hota_async_pipeline/02_expert.py
+pytest chapters/ch05_modern_pose_hota_async_pipeline -v
 ```

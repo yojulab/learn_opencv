@@ -7,8 +7,8 @@ from shared.lecture_data import OUTPUT_DIR
 
 
 def test_ch04_beginner_and_expert() -> None:
-    beginner = importlib.import_module("chapters.ch04_modern_pose_hota_async_pipeline.01_beginner")
-    expert = importlib.import_module("chapters.ch04_modern_pose_hota_async_pipeline.02_expert")
+    beginner = importlib.import_module("chapters.ch05_modern_pose_hota_async_pipeline.01_beginner")
+    expert = importlib.import_module("chapters.ch05_modern_pose_hota_async_pipeline.02_expert")
 
     b_res = beginner.run_beginner()
     assert isinstance(b_res, dict)
