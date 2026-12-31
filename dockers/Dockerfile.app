@@ -24,16 +24,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && locale-gen ko_KR.UTF-8 \
     && rm -rf /var/lib/apt/lists/*
 
-# 가상환경(uv/venv) 없이 시스템 Python에 requirements.txt 직접 설치
+# 가상환경(uv/venv) 없이 시스템 Python pip만 사용
 RUN pip install --no-cache-dir --upgrade pip
-COPY requirements.txt /tmp/requirements.txt
-RUN pip install --no-cache-dir -r /tmp/requirements.txt && rm -f /tmp/requirements.txt
 
 ARG REPO_URL=https://github.com/yojulab/learn_computervision.git
 ARG GIT_BRANCH=main
 ARG REPO_DIR=learn_computervision
 
 WORKDIR /apps
-RUN git clone -b "${GIT_BRANCH}" "${REPO_URL}" "/apps/${REPO_DIR}"
+RUN git clone -b "${GIT_BRANCH}" "${REPO_URL}" "/apps/${REPO_DIR}" \
+    && pip install --no-cache-dir -r "/apps/${REPO_DIR}/requirements.txt"
 
 CMD ["tail", "-f", "/dev/null"]

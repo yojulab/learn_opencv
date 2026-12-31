@@ -60,6 +60,9 @@ case "$cmd" in
       else
         git clone -b '${branch}' '${repo_url}' '/apps/${repo_name}'
       fi
+      if [ -f '/apps/${repo_name}/requirements.txt' ]; then
+        pip install --no-cache-dir -r '/apps/${repo_name}/requirements.txt'
+      fi
     "
     ;;
   shell)
