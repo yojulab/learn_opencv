@@ -1,30 +1,35 @@
-# Docker 실습 환경 가이드 (`learn_opencv`)
+# Part 2 공통 Docker Compose 가이드 (`part2_dl`)
 
-## 4가지 실행 모드
+Part 2의 **5개 저장소는 단일 Docker 이미지(`yojulab/part2-dl-lab:latest`)와 단일 컨테이너(`part2_dl_app`) 및 공유 볼륨(`part2_dl_apps:/apps`)**을 함께 사용합니다.
 
-1. **데이터셋 재생성**: `python -m shared.lecture_data` (`data/sequences/`, `data/poses/`)
-2. **직접 스크립트 실행** (`PYTHONPATH` 불필요): `python chapters/ch01_classic_motion_kalman_sort/02_expert.py`
-3. **로컬 pytest 검증**: `pytest chapters -v`
-4. **Docker 컨테이너 실행**:
+- **첫 번째 저장소**(`learn_computervision`)에서만 최초 1회 컨테이너를 설치합니다.
+- **두 번째 저장소부터**는 컨테이너를 다시 빌드하지 않고 `/apps/<저장소명>`에 **`git clone`** 해서 바로 실행합니다.
+
+## 1. 최초 1회 설치 (첫 번째 저장소: `learn_computervision`)
 
 ```bash
-cd dockers
+cd learn_computervision/dockers
 ./run.sh --profile app up -d --build
-./run.sh exec app pytest chapters -v
+./run.sh test learn_computervision
 ```
 
-## 단원별 스크립트 실행 예시
+## 2. 두 번째 저장소부터 `git clone`으로 추가 실행
 
 ```bash
-./run.sh exec app python chapters/ch01_classic_motion_kalman_sort/01_beginner.py
-./run.sh exec app python chapters/ch01_classic_motion_kalman_sort/02_expert.py
-./run.sh exec app python chapters/ch02_classic_appearance_roi_mota/02_expert.py
-./run.sh exec app python chapters/ch03_modern_bytetrack_botsort/02_expert.py
-./run.sh exec app python chapters/ch04_modern_pose_hota_async_pipeline/02_expert.py
+./run.sh clone learn_deeplearning
+./run.sh clone learn_vision_recognition
+./run.sh clone learn_opencv
+./run.sh clone learn_jetbot
+
+# 각 저장소 테스트 및 개별 스크립트 실행
+./run.sh test learn_deeplearning
+./run.sh shell learn_opencv
+# 컨테이너 내부: python chapters/ch01_classic_motion_kalman_sort/01_beginner.py
 ```
 
-## 문제 해결 (Troubleshooting)
+## 3. 공통 관리 명령어
 
-- **권한 오류 (`run.sh`)**: `chmod +x dockers/run.sh` 실행
-- **산출물 확인**: 실행 결과 JSON/JSONL/PNG는 `data/outputs/`(Git 추적 제외)에 저장됩니다.
-- **중지 및 정리**: `./run.sh --profile app down`
+- 컨테이너 목록/상태: `./run.sh ps`
+- 중지 (클론된 `/apps` 볼륨 유지): `./run.sh down`
+- 볼륨 포함 완전 초기화: `./run.sh down -v`
+- `permission denied` 발생 시: `chmod +x dockers/run.sh`

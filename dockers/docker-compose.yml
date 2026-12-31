@@ -1,14 +1,25 @@
+name: ${PROJECT_NAME:-part2_dl}
+
 services:
   app:
+    image: yojulab/part2-dl-lab:latest
     build:
-      context: ..
-      dockerfile: dockers/Dockerfile.app
-    container_name: ${PROJECT_NAME:-learn_opencv}_app
+      context: .
+      dockerfile: Dockerfile.app
+      args:
+        REPO_URL: ${INIT_REPO_URL:-https://github.com/yojulab/learn_computervision.git}
+        GIT_BRANCH: ${INIT_GIT_BRANCH:-main}
+        REPO_DIR: ${INIT_REPO_NAME:-learn_computervision}
+    container_name: ${PROJECT_NAME:-part2_dl}_app
     profiles: ["app", "all"]
     env_file:
       - .env.docker
     volumes:
-      - ..:/apps/learn_opencv
-    working_dir: /apps/learn_opencv
+      - part2_dl_apps:/apps
+    working_dir: /apps
     stdin_open: true
     tty: true
+
+volumes:
+  part2_dl_apps:
+    name: ${PROJECT_NAME:-part2_dl}_apps

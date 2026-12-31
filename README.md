@@ -48,6 +48,17 @@ flowchart LR
 - **`lab_minimal.ipynb`**: Markdown 설명과 입문·전문가 실행 비교 셀로 구성된 경량 노트북
 - **`test_chXX.py`**: 오프라인에서 핵심 수치 불변식 및 산출물 생성을 자동 검증하는 pytest 테스트
 
+<!-- PART-DOCKER-GUIDE:START -->
+> **파트 공통 Docker 안내 (`part2_dl_app`)**: 상세 가이드는 [`dockers/README.md`](./dockers/README.md)를 참고하세요.
+
+```bash
+# PART2 공통 컨테이너 (part2_dl_app)가 이미 실행 중이면 재빌드 없이 clone으로 추가
+cd learn_computervision/dockers   # 또는 현재 저장소 dockers/
+./run.sh clone learn_opencv
+./run.sh test learn_opencv
+```
+<!-- PART-DOCKER-GUIDE:END -->
+
 ---
 
 ## Legacy / Reference Archive
