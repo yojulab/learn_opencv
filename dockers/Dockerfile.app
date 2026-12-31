@@ -24,22 +24,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && locale-gen ko_KR.UTF-8 \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir --upgrade pip uv
-
-# Part 2 (5 repos) unified dependencies: GUI-enabled opencv-python + matplotlib included
-RUN uv pip install --system --no-cache \
-    "numpy>=1.26.0" \
-    "scipy>=1.12.0" \
-    "pillow>=10.0.0" \
-    "opencv-python>=4.10.0,<5.0.0" \
-    "matplotlib>=3.8.0" \
-    "pydantic>=2.7.0" \
-    "python-dotenv>=1.0.1" \
-    "httpx>=0.27.0" \
-    "fastapi>=0.110.0" \
-    "uvicorn>=0.28.0" \
-    "pyyaml>=6.0.1" \
-    "pytest>=8.2.0"
+# 가상환경(uv/venv) 없이 시스템 Python에 requirements.txt 직접 설치
+RUN pip install --no-cache-dir --upgrade pip
+COPY requirements.txt /tmp/requirements.txt
+RUN pip install --no-cache-dir -r /tmp/requirements.txt && rm -f /tmp/requirements.txt
 
 ARG REPO_URL=https://github.com/yojulab/learn_computervision.git
 ARG GIT_BRANCH=main
