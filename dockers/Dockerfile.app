@@ -27,9 +27,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # 가상환경(uv/venv) 없이 시스템 Python pip만 사용
 RUN pip install --no-cache-dir --upgrade pip
 
-ARG REPO_URL=https://github.com/yojulab/learn_computervision.git
+ARG REPO_URL=https://github.com/yojulab/learn_cv_preprocessing.git
 ARG GIT_BRANCH=main
-ARG REPO_DIR=learn_computervision
+ARG REPO_DIR=learn_cv_preprocessing
 
 WORKDIR /apps
 RUN git clone -b "${GIT_BRANCH}" "${REPO_URL}" "/apps/${REPO_DIR}" \

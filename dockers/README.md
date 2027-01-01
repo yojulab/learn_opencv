@@ -2,25 +2,25 @@
 
 Part 2의 **5개 저장소는 단일 Docker 이미지(`yojulab/part2-dl-lab:latest`)와 단일 컨테이너(`part2_dl_app`) 및 공유 볼륨(`part2_dl_apps:/apps`)**을 함께 사용합니다.
 
-- **첫 번째 저장소**(`learn_computervision`)에서만 최초 1회 컨테이너를 설치합니다.
+- **첫 번째 저장소**(`learn_cv_preprocessing`)에서만 최초 1회 컨테이너를 설치합니다.
 - **두 번째 저장소부터**는 컨테이너를 다시 빌드하지 않고 `/apps/<저장소명>`에 **`git clone`** 해서 바로 실행합니다.
 - Antigravity IDE 연동을 위한 **`procps`** 및 OpenCV `cv2.imshow()`/`matplotlib` GUI 출력을 위한 **`libgl1`, `libglib2.0-0`, `libsm6`, `libxext6`, `libxrender1`, X11/XCB** 패키지가 기본 설치되어 있습니다.
 
-## 1. 최초 1회 설치 (첫 번째 저장소: `learn_computervision`)
+## 1. 최초 1회 설치 (첫 번째 저장소: `learn_cv_preprocessing`)
 
 ```bash
-cd learn_computervision/dockers
+cd learn_cv_preprocessing/dockers
 ./run.sh --profile app up -d --build
-./run.sh test learn_computervision
+./run.sh test learn_cv_preprocessing
 ```
 
 ## 2. 두 번째 저장소부터 `git clone`으로 추가 실행
 
 ```bash
 ./run.sh clone learn_dl_cnn_core
-./run.sh clone learn_vision_recognition
+./run.sh clone learn_detection_tracking
 ./run.sh clone learn_opencv
-./run.sh clone learn_jetbot
+./run.sh clone learn_optimization_mlops
 
 # 각 저장소 테스트 및 개별 스크립트 실행
 ./run.sh test learn_dl_cnn_core

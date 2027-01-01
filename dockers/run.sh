@@ -4,7 +4,7 @@
 # 사용법:
 #   ./run.sh --profile app up -d --build   # 파트 첫 저장소에서 최초 1회 설치
 #   ./run.sh clone <repo_name_or_url> [br] # 두 번째 저장소부터 /apps 내 git clone
-#   ./run.sh test [repo_name]              # 컨테이너 내 pytest chapters -v 실행
+#   ./run.sh test [repo_name]              # 컨테이너 내 pytest -v 실행
 #   ./run.sh shell [repo_name]             # 컨테이너 /apps (또는 저장소) bash 진입
 #   ./run.sh down                          # 컨테이너 중지
 # ============================================================
@@ -79,7 +79,7 @@ case "$cmd" in
       echo "사용법: ./run.sh test <repo_name>" >&2
       exit 1
     fi
-    exec docker exec -w "/apps/${repo_name}" "$APP_CONTAINER" pytest chapters -v
+    exec docker exec -w "/apps/${repo_name}" "$APP_CONTAINER" pytest -v
     ;;
   *)
     exec "${COMPOSE_CMD[@]}" --env-file .env.docker "$@"

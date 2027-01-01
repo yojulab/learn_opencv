@@ -7,9 +7,9 @@ services:
       context: .
       dockerfile: Dockerfile.app
       args:
-        REPO_URL: ${INIT_REPO_URL:-https://github.com/yojulab/learn_computervision.git}
+        REPO_URL: ${INIT_REPO_URL:-https://github.com/yojulab/learn_cv_preprocessing.git}
         GIT_BRANCH: ${INIT_GIT_BRANCH:-main}
-        REPO_DIR: ${INIT_REPO_NAME:-learn_computervision}
+        REPO_DIR: ${INIT_REPO_NAME:-learn_cv_preprocessing}
     container_name: ${PROJECT_NAME:-part2_dl}_app
     profiles: ["app", "all"]
     env_file:
