@@ -17,13 +17,13 @@ cd learn_computervision/dockers
 ## 2. 두 번째 저장소부터 `git clone`으로 추가 실행
 
 ```bash
-./run.sh clone learn_deeplearning
+./run.sh clone learn_dl_cnn_core
 ./run.sh clone learn_vision_recognition
 ./run.sh clone learn_opencv
 ./run.sh clone learn_jetbot
 
 # 각 저장소 테스트 및 개별 스크립트 실행
-./run.sh test learn_deeplearning
+./run.sh test learn_dl_cnn_core
 ./run.sh shell learn_opencv
 # 컨테이너 내부: python chapters/ch01_beginner_low_pixel_window_and_drawing/01_beginner.py
 ```
