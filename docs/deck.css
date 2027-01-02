@@ -67,11 +67,17 @@ code, .code { font-weight: 600; background: rgba(15,27,61,.08); padding: .08em .
 .theme-ink code, .theme-night code, .theme-blue code, .theme-green code { background: rgba(255,255,255,.14); }
 
 /* 카드 & 창 */
-.card { position: absolute; background: var(--card); border-radius: 24px; box-shadow: 0 1px 0 rgba(15,27,61,.05), 0 24px 48px -24px rgba(15,27,61,.22), 0 0 0 1.5px rgba(15,27,61,.06); padding: 28px 32px; color: var(--ink); overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(100,116,139,.42) transparent; }
+.card { position: absolute; background: var(--card); border-radius: 24px; box-shadow: 0 1px 0 rgba(15,27,61,.05), 0 24px 48px -24px rgba(15,27,61,.22), 0 0 0 1.5px rgba(15,27,61,.06); padding: 28px 32px; color: var(--ink); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .card:has(.viz-frame) { overflow: hidden; }
-.card::-webkit-scrollbar { width: 6px; }
-.card::-webkit-scrollbar-track { background: transparent; }
-.card::-webkit-scrollbar-thumb { background: rgba(100,116,139,.42); border-radius: 999px; }
+.card::-webkit-scrollbar, .table-wrapper::-webkit-scrollbar { width: 10px; height: 10px; }
+.card::-webkit-scrollbar-track, .table-wrapper::-webkit-scrollbar-track { background: rgba(15,27,61,.07); border-radius: 999px; margin-block: 14px; }
+.card::-webkit-scrollbar-thumb, .table-wrapper::-webkit-scrollbar-thumb { background: rgba(47,107,255,.45); border-radius: 999px; border: 2px solid transparent; background-clip: padding-box; }
+.card::-webkit-scrollbar-thumb:hover, .table-wrapper::-webkit-scrollbar-thumb:hover { background: rgba(18,176,122,.75); border: 2px solid transparent; background-clip: padding-box; }
+.theme-ink .card::-webkit-scrollbar-track, .theme-night .card::-webkit-scrollbar-track,
+.theme-ink .table-wrapper::-webkit-scrollbar-track, .theme-night .table-wrapper::-webkit-scrollbar-track { background: rgba(255,255,255,.08); }
+.theme-ink .card::-webkit-scrollbar-thumb, .theme-night .card::-webkit-scrollbar-thumb,
+.theme-ink .table-wrapper::-webkit-scrollbar-thumb, .theme-night .table-wrapper::-webkit-scrollbar-thumb { background: rgba(75,227,166,.5); border: 2px solid transparent; background-clip: padding-box; }
+.theme-ink .card::-webkit-scrollbar-thumb:hover, .theme-night .card::-webkit-scrollbar-thumb:hover { background: rgba(75,227,166,.85); border: 2px solid transparent; background-clip: padding-box; }
 .theme-ink .card, .theme-night .card { box-shadow: 0 0 0 1.5px rgba(255,255,255,.12), 0 24px 48px -24px rgba(0,0,0,.6); color: var(--fg); }
 .win { position: absolute; background: var(--card, #fff); border-radius: 20px; box-shadow: 0 2px 0 rgba(15,27,61,.06), 0 28px 54px -20px rgba(15,27,61,.24), 0 0 0 1.5px rgba(15,27,61,.08); overflow: hidden; color: var(--ink); }
 .win.dark { background: #0E1530; color: #E6EAF5; box-shadow: 0 28px 64px -20px rgba(0,0,0,.6), 0 0 0 1.5px rgba(255,255,255,.1); }

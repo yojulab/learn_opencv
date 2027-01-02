@@ -172,6 +172,33 @@
     return 0;
   }
 
+  let hoveredScrollEl = null;
+  function isScrollable(el) {
+    return !!el && (el.scrollHeight > el.clientHeight + 2);
+  }
+  function findScrollable(target) {
+    let el = target && target.nodeType === 1 ? target : null;
+    while (el && el !== stage) {
+      if ((el.classList.contains('card') || el.classList.contains('table-wrapper')) && isScrollable(el)) {
+        return el;
+      }
+      el = el.parentElement;
+    }
+    return null;
+  }
+  function markScrollableCards() {
+    const active = slides[cur] && slides[cur].el;
+    if (!active) return;
+    active.querySelectorAll('.card').forEach(c => {
+      if (isScrollable(c)) {
+        c.setAttribute('data-scrollable', 'true');
+        if (!c.hasAttribute('tabindex')) c.setAttribute('tabindex', '0');
+      } else {
+        c.removeAttribute('data-scrollable');
+      }
+    });
+  }
+
   function go(idx, opts = {}) {
     const nextIdx = clamp(idx, 0, slides.length - 1);
     slides.forEach((sd, i) => {
@@ -189,6 +216,7 @@
     if (d.title) document.title = `${d.title} | OpenCV 실무 Web PPT`;
     updateChrome();
     sync();
+    requestAnimationFrame(markScrollableCards);
   }
 
   function next() {
@@ -276,6 +304,23 @@
     }
     if (interactiveEl && (isEnter || isSpace)) return;
 
+    if (code === 'ArrowDown' || code === 'PageDown' || code === 'ArrowUp' || code === 'PageUp') {
+      const sc = findScrollable(document.activeElement)
+        || (hoveredScrollEl && slides[cur] && slides[cur].el && slides[cur].el.contains(hoveredScrollEl) ? hoveredScrollEl : null);
+      if (sc) {
+        if ((code === 'ArrowDown' || code === 'PageDown') && sc.scrollTop + sc.clientHeight < sc.scrollHeight - 2) {
+          e.preventDefault();
+          sc.scrollBy({ top: code === 'PageDown' ? 220 : 90, behavior: 'smooth' });
+          return;
+        }
+        if ((code === 'ArrowUp' || code === 'PageUp') && sc.scrollTop > 2) {
+          e.preventDefault();
+          sc.scrollBy({ top: code === 'PageUp' ? -220 : -90, behavior: 'smooth' });
+          return;
+        }
+      }
+    }
+
     if (isSpace && e.shiftKey) { e.preventDefault(); back(); }
     else if (code === 'ArrowRight' || code === 'PageDown' || code === 'ArrowDown' || isSpace || isEnter) {
       e.preventDefault(); next();
@@ -335,8 +380,13 @@
     window.addEventListener('resize', fit);
     window.addEventListener('keydown', keys);
     window.addEventListener('hashchange', () => go(resolveHashIndex(location.hash), { instant: true }));
+    stage.addEventListener('pointermove', e => { hoveredScrollEl = findScrollable(e.target); }, { passive: true });
+    stage.addEventListener('mouseover', e => { hoveredScrollEl = findScrollable(e.target); }, { passive: true });
+    stage.addEventListener('wheel', e => { if (findScrollable(e.target)) e.stopPropagation(); }, { passive: true });
     stage.addEventListener('click', e => {
+      if (window.getSelection && String(window.getSelection()).trim().length > 0) return;
       if (e.target.closest('a, button, summary, details, pre, iframe, .no-advance')) return;
+      if (findScrollable(e.target)) return;
       next();
     });
     stage.addEventListener('contextmenu', e => { e.preventDefault(); back(); });

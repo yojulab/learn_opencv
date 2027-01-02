@@ -340,6 +340,6 @@ def test_readmes_workflows_and_web_ppt_standards() -> None:
                 broken_ppt.append(f"{pf.relative_to(REPO_ROOT)} -> PILL:{rel}")
         if pf.suffix == ".html":
             for rel in local_re.findall(txt):
-                if not (pf.parent / rel).resolve().exists():
+                if not (pf.parent / rel.split("?", 1)[0]).resolve().exists():
                     broken_ppt.append(f"{pf.relative_to(REPO_ROOT)} -> LOCAL:{rel}")
     assert not broken_ppt, "Broken Web PPT links:\n" + "\n".join(broken_ppt)
