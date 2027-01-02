@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.02 기하 변환과 ROI | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; }
+    thead th { background: #0f172a; color: #7dd3fc; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.02 기하 변환 &amp; ROI 추출</h1>
+    <p class="subtitle">Resize 보간법, 회전/반전, 3점 Affine, 4점 Homography 원근 보정과 JSON 템플릿 기반 일괄 ROI 크롭 흐름입니다.</p>
+    <section class="kpi-grid">
+      <div class="kpi"><div class="k-label">축소 권장</div><div class="k-val">INTER_AREA</div><div class="k-sub">계단·모아레 최소화</div></div>
+      <div class="kpi"><div class="k-label">Affine 행렬</div><div class="k-val">2 × 3</div><div class="k-sub">3개 대응점 · 평행선 유지</div></div>
+      <div class="kpi"><div class="k-label">Homography</div><div class="k-val">3 × 3</div><div class="k-sub">4개 대응점 · 정면 보정</div></div>
+      <div class="kpi"><div class="k-label">ROI 자동화</div><div class="k-val">JSON 템플릿</div><div class="k-sub">Headless 재현성 확보</div></div>
+    </section>
+    <section class="card">
+      <h2>기울어진 계기판 원근 보정 흐름</h2>
+      <div class="diag">
+        <svg viewBox="0 0 1080 340" role="img" aria-label="tilted_panel.png 4점 Homography 정면 보정 및 ROI 일괄 크롭 흐름">
+          <defs><marker id="arr2" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+          <rect x="30" y="100" width="220" height="140" rx="14" fill="#172240" stroke="#64748b" stroke-width="2"/>
+          <polygon points="85,128 195,116 210,206 72,196" fill="#1e3a8a" stroke="#60a5fa" stroke-width="2"/>
+          <text x="140" y="226" text-anchor="middle" font-size="13.5" fill="#e2e8f0">tilted_panel.png</text>
+          <line x1="254" y1="170" x2="316" y2="170" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#arr2)"/>
+          <rect x="324" y="110" width="220" height="120" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2"/>
+          <text x="434" y="158" text-anchor="middle" font-size="16" font-weight="800" fill="#fef3c7">4점 좌표 정렬</text>
+          <text x="434" y="188" text-anchor="middle" font-size="13" fill="#fde68a">TL → TR → BR → BL</text>
+          <line x1="548" y1="170" x2="610" y2="170" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#arr2)"/>
+          <rect x="618" y="110" width="210" height="120" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2"/>
+          <text x="723" y="158" text-anchor="middle" font-size="16" font-weight="800" fill="#eff6ff">warpPerspective</text>
+          <text x="723" y="188" text-anchor="middle" font-size="13" fill="#bfdbfe">3×3 Homography</text>
+          <line x1="832" y1="170" x2="884" y2="170" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#arr2)"/>
+          <rect x="892" y="100" width="160" height="140" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2"/>
+          <rect x="922" y="122" width="100" height="78" rx="4" fill="#065f46" stroke="#6ee7b7" stroke-width="2"/>
+          <text x="972" y="226" text-anchor="middle" font-size="13.5" fill="#a7f3d0">정면 ROI 출력</text>
+        </svg>
+      </div>
+    </section>
+    <section class="card">
+      <h2>보간법 비교표</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">보간법</th><th scope="col">속도</th><th scope="col">추천 용도</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">INTER_NEAREST</th><td>최빠름</td><td>라벨/마스크 정수값 보존</td></tr>
+            <tr><th scope="row">INTER_LINEAR</th><td>빠름</td><td>실시간 스트림 기본 확대</td></tr>
+            <tr><th scope="row">INTER_AREA</th><td>보통</td><td>이미지 축소(모아레 방지)</td></tr>
+            <tr><th scope="row">INTER_CUBIC</th><td>느림</td><td>고화질 확대·OCR 전처리</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 교안 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch02_geometry_and_roi/L1_intro/L1_01_resize_interpolations.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_01 보간법 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch02_geometry_and_roi/L1_intro/L1_04_perspective_homography.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_04 Homography (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch02_geometry_and_roi/L2_practice/L2_01_panel_perspective_rectifier.py" target="_blank" rel="noopener noreferrer">🛠️ L2_01 계기판 보정 (.py) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch02_geometry_and_roi/L2_practice/L2_02_batch_roi_cropper.py" target="_blank" rel="noopener noreferrer">🛠️ L2_02 배치 ROI 크롭 (.py) ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch02_geometry_and_roi.md" target="_blank" rel="noopener noreferrer">📖 Ch.02 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

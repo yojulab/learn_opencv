@@ -1,19 +1,37 @@
-# `learn_opencv` 실습 데이터셋 안내 (`data/`)
+# `data/` — 합성 샘플 자산 생성기 및 데이터 구조 안내
 
-기존 `datas/`의 OpenCV 실습 자산을 표준 경로(`data/images/`, `data/videos/`, `data/haar_cascades/`)로 통합하고, 주제 외 ML/테스트 데이터는 `etc/legacy_datasets/`로 이관했습니다.
+> 상위 허브: [README.md](../README.md) | 실습 코드: [chapters/README.md](../chapters/README.md)
 
-| 경로 | 형식 | 설명 | 사용 챕터 |
+`data/` 디렉터리는 외부 대용량 다운로드나 인터넷 연결 없이 전 챕터(`ch01`~`ch07`)를 즉시 재현할 수 있도록 **`generate_synthetic_assets.py`** 스크립트를 제공합니다.
+
+## 1. 합성 자산 생성 흐름
+
+```mermaid
+flowchart LR
+    GEN["generate_synthetic_assets.py"] --> IMG["data/samples/*.png (부품·계기판·결함)"]
+    GEN --> VID["data/samples/conveyor_3s.mp4 (45프레임)"]
+    GEN --> ANN["data/samples/annotations/ (COCO·YOLO)"]
+```
+
+## 2. 생성 산출물 목록 (`data/samples/`)
+
+| 경로 | 형식 | 설명 | 주요 사용 챕터 |
 | :--- | :--- | :--- | :--- |
-| `data/images/` (33장) | PNG / JPG | `lena.png`, `opencv_logo.png`, `shapes.png`, `faces.jpg`, `sudoku.jpg`, `people.jpg`, `licenseplate_01..03.jpg`, `namecard_*`, `qr_*` 등 | `ch00`, `ch01` |
-| `data/videos/` (8개) | MP4 | `roadway_01..03.mp4`, `solidWhiteRight.mp4`, `licenseplate_01..02.mp4`, `Armbot.mp4`, `qr.mp4` | `ch00`, `ch01` |
-| `data/haar_cascades/` (4개) | XML | `haarcascade_frontalface_default.xml`, `haarcascade_eye.xml`, `haarcascade_mcs_nose.xml`, `haarcascade_russian_plate_number.xml` | `ch01` |
-| `data/sequences/conveyor_mot_frames.npz` | NumPy NPZ | 30프레임(`96x96x3`) RGB 다중 객체 시퀀스, 배경 템플릿(`bg_gray`), 카메라 지터(`jitter_xy`), 아핀 보정 행렬(`affine_cmc`) | `ch01`, `ch02`, `ch03`, `ch04` |
-| `data/sequences/mot_detections_and_gt.json` | JSON | 고/저신뢰도 검출 박스(가려짐·미검출·FP 포함), GT 트랙, 가상선(`virtual_line`), 다각형 ROI(`roi_polygon`) | `ch02`, `ch03`, `ch04` |
-| `data/poses/worker_keypoints_seq.json` | JSON | 작업자 17개 관절(`walk` → `intrusion` → `fall`) 24프레임 시퀀스, HOTA/IDF1 로그, Cam-A/Cam-B Re-ID 타임스탬프 로그 | `ch05` |
-| `data/outputs/` | (`.gitignore`) | 실행 중 생성되는 리포트 JSON/JSONL 및 시각화 PNG 산출물 | `ch00`~`ch05` |
+| `data/samples/lowlight_backlit_part.png` | PNG | 저조도·역광 반사·4색 마커·스크래치가 포함된 공정 부품 | `ch01`, `ch03` |
+| `data/samples/tilted_panel.png` | PNG | 기울어진 사각형 계기판/문서 이미지 | `ch02` |
+| `data/samples/panel_corners.json` | JSON | `tilted_panel.png`의 4개 코너 좌표 메타데이터 | `ch02` |
+| `data/samples/roi_templates.json` | JSON | 일괄 ROI 크롭 좌표 템플릿 | `ch02` |
+| `data/samples/noisy_part.png` | PNG | 가우시안 + 소금후추 노이즈 혼합 부품 이미지 | `ch04` |
+| `data/samples/reference_clean_part.png` | PNG | 정상 기준 부품 이미지 (차영상 결함 탐지용) | `ch05` |
+| `data/samples/defective_part.png` | PNG | 스크래치·찍힘 결함이 있는 부품 이미지 | `ch05` |
+| `data/samples/batch_parts/part_01..04.png` | PNG (4장) | 배치 감사·일괄 변환·증강 실습용 이미지 | `ch01`, `ch02`, `ch07` |
+| `data/samples/conveyor_3s.mp4` | MP4 | 3초(15fps, 45프레임) 이동 객체 합성 동영상 | `ch06`, `ch07` |
+| `data/samples/annotations/` | JSON / TXT / YAML | COCO JSON(EDA 결함 케이스 포함), YOLO TXT 및 `data.yaml` | `ch07` |
 
-## 재생성 명령 (합성 시퀀스/포즈 자산)
+## 3. 생성 및 재생성 명령
 
 ```bash
-python -m shared.lecture_data
+python data/generate_synthetic_assets.py
 ```
+
+> `outputs/` 디렉터리는 실행 중 생성되는 임시 리포트·이미지 산출물 경로이며 `.gitignore`로 추적에서 제외됩니다.

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.04 필터링과 이진화 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; }
+    thead th { background: #0f172a; color: #7dd3fc; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.04 노이즈 필터링 &amp; 이진화</h1>
+    <p class="subtitle">가우시안·소금후추 노이즈 특성에 맞춘 필터 선택과 Otsu/Adaptive 이진화 전략을 비교합니다.</p>
+    <section class="kpi-grid">
+      <div class="kpi"><div class="k-label">소금후추 특화</div><div class="k-val">Median</div><div class="k-sub">극단값(0/255) 제거</div></div>
+      <div class="kpi"><div class="k-label">엣지 보존</div><div class="k-val">Bilateral</div><div class="k-sub">거리+색차 이중 가중</div></div>
+      <div class="kpi"><div class="k-label">커널 규칙</div><div class="k-val">홀수 크기</div><div class="k-sub">3, 5, 7, 11...</div></div>
+      <div class="kpi"><div class="k-label">역광 이진화</div><div class="k-val">Adaptive</div><div class="k-sub">blockSize 지역 임계</div></div>
+    </section>
+    <section class="card">
+      <h2>노이즈 제거 → 이진화 파이프라인</h2>
+      <div class="diag">
+        <svg viewBox="0 0 1080 340" role="img" aria-label="noisy_part 필터링 및 이진화 선택 흐름">
+          <defs><marker id="arr4" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+          <rect x="30" y="120" width="210" height="100" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+          <text x="135" y="160" text-anchor="middle" font-size="17" font-weight="800" fill="#f8fafc">noisy_part.png</text>
+          <text x="135" y="190" text-anchor="middle" font-size="13.5" fill="#cbd5e1">가우시안 + 소금후추</text>
+          <line x1="244" y1="170" x2="306" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr4)"/>
+          <rect x="314" y="120" width="220" height="100" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="424" y="160" text-anchor="middle" font-size="17" font-weight="800" fill="#eff6ff">Median / Bilateral</text>
+          <text x="424" y="190" text-anchor="middle" font-size="13.5" fill="#bfdbfe">잡음 제거 · 경계 보존</text>
+          <path d="M 538 170 C 594 170, 594 94, 656 94" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr4)"/>
+          <path d="M 538 170 C 594 170, 594 246, 656 246" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr4)"/>
+          <rect x="664" y="50" width="380" height="88" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+          <text x="854" y="86" text-anchor="middle" font-size="17" font-weight="800" fill="#fef3c7">Otsu 자동 임계값</text>
+          <text x="854" y="114" text-anchor="middle" font-size="13.5" fill="#fde68a">조명 균일 · 양봉 분포일 때 최적</text>
+          <rect x="664" y="202" width="380" height="88" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+          <text x="854" y="238" text-anchor="middle" font-size="17" font-weight="800" fill="#ecfdf5">Adaptive Threshold</text>
+          <text x="854" y="266" text-anchor="middle" font-size="13.5" fill="#a7f3d0">그림자 · 불균일 조명 부품에 강함</text>
+        </svg>
+      </div>
+    </section>
+    <section class="card">
+      <h2>필터 성능 특성 비교</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">필터</th><th scope="col">엣지 보존</th><th scope="col">속도</th><th scope="col">최적 노이즈</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">GaussianBlur</th><td>보통</td><td>빠름</td><td>가우시안 잡음</td></tr>
+            <tr><th scope="row">medianBlur</th><td>높음</td><td>보통</td><td>소금·후추(점) 잡음</td></tr>
+            <tr><th scope="row">bilateralFilter</th><td>매우 높음</td><td>느림</td><td>경계선 보존 디노이징</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 교안 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch04_filter_and_threshold/L1_intro/L1_02_blur_gaussian_median.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_02 Gaussian/Median (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch04_filter_and_threshold/L1_intro/L1_05_adaptive_threshold.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_05 Adaptive (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch04_filter_and_threshold/L2_practice/L2_01_filter_speed_quality_bench.py" target="_blank" rel="noopener noreferrer">🛠️ L2_01 벤치마크 (.py) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch04_filter_and_threshold/L2_practice/L2_02_uneven_light_binarizer.py" target="_blank" rel="noopener noreferrer">🛠️ L2_02 불균일 조명 (.py) ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch04_filter_and_threshold.md" target="_blank" rel="noopener noreferrer">📖 Ch.04 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

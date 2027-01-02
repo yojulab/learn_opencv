@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.07 딥러닝 전처리와 증강 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; }
+    thead th { background: #0f172a; color: #7dd3fc; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.07 딥러닝 전처리 &amp; Albumentations 증강</h1>
+    <p class="subtitle">HWC→CHW 텐서 정규화, YOLO Letterbox 패딩, COCO↔YOLO 변환, EDA 검증 및 L3 비디오→데이터셋 CLI를 연결합니다.</p>
+    <section class="kpi-grid">
+      <div class="kpi"><div class="k-label">텐서 축 변환</div><div class="k-val">HWC → CHW</div><div class="k-sub">transpose(2, 0, 1)</div></div>
+      <div class="kpi"><div class="k-label">비율 보존</div><div class="k-val">Letterbox</div><div class="k-sub">회색 여백(114) 패딩</div></div>
+      <div class="kpi"><div class="k-label">포맷 변환</div><div class="k-val">COCO ↔ YOLO</div><div class="k-sub">절대좌표 ↔ 정규화 중심</div></div>
+      <div class="kpi"><div class="k-label">확장 CLI</div><div class="k-val">L3_03</div><div class="k-sub">비디오 → 증강 데이터셋</div></div>
+    </section>
+    <section class="card">
+      <h2>딥러닝 학습 데이터셋 준비 파이프라인</h2>
+      <div class="diag">
+        <svg viewBox="0 0 1080 340" role="img" aria-label="Ch.07 비디오 프레임 추출에서 Letterbox EDA Albumentations 데이터셋 CLI 흐름">
+          <defs><marker id="arr7" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+          <rect x="20" y="116" width="180" height="108" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+          <text x="110" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#f8fafc">이미지 · 영상</text>
+          <text x="110" y="188" text-anchor="middle" font-size="12.5" fill="#cbd5e1">batch / conveyor_3s</text>
+          <line x1="204" y1="170" x2="236" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr7)"/>
+          <rect x="242" y="116" width="176" height="108" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="330" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#eff6ff">Letterbox</text>
+          <text x="330" y="188" text-anchor="middle" font-size="12.5" fill="#bfdbfe">640×640 비율 유지</text>
+          <line x1="422" y1="170" x2="454" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr7)"/>
+          <rect x="460" y="116" width="176" height="108" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+          <text x="548" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#fef3c7">COCO ↔ YOLO</text>
+          <text x="548" y="188" text-anchor="middle" font-size="12.5" fill="#fde68a">EDA 결함 사전 검증</text>
+          <line x1="640" y1="170" x2="672" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr7)"/>
+          <rect x="678" y="116" width="176" height="108" rx="14" fill="#2e1065" stroke="#a78bfa" stroke-width="2.2"/>
+          <text x="766" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#f5f3ff">Albumentations</text>
+          <text x="766" y="188" text-anchor="middle" font-size="12.5" fill="#ddd6fe">BBox 동기화 증강</text>
+          <line x1="858" y1="170" x2="890" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr7)"/>
+          <rect x="896" y="116" width="164" height="108" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+          <text x="978" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#ecfdf5">학습 데이터셋</text>
+          <text x="978" y="188" text-anchor="middle" font-size="12.5" fill="#a7f3d0">CHW · float32</text>
+        </svg>
+      </div>
+    </section>
+    <section class="card">
+      <h2>COCO vs YOLO 좌표 포맷 비교</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">포맷</th><th scope="col">좌표 기준</th><th scope="col">범위</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">COCO JSON</th><td>(x_min, y_min, w, h)</td><td>픽셀 절대값</td></tr>
+            <tr><th scope="row">YOLO TXT</th><td>(cx, cy, w, h)</td><td>0.0 ~ 1.0 정규화</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 교안 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_02_yolo_letterbox_padding.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_02 Letterbox (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_04_coco_yolo_bbox_convert.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_04 COCO↔YOLO (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch07_dl_prep_and_augmentation/L2_practice/L2_01_albumentations_bbox_pipeline.py" target="_blank" rel="noopener noreferrer">🛠️ L2_01 BBox 증강 (.py) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch07_dl_prep_and_augmentation/L2_practice/L2_02_dataset_eda_validator.py" target="_blank" rel="noopener noreferrer">🛠️ L2_02 EDA 검증기 (.py) ↗</a>
+        <a class="pill" style="background:rgba(139,92,246,.2);color:#ddd6fe;border:1px solid rgba(167,139,250,.45)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch07_dl_prep_and_augmentation/L3_advanced/L3_03_video_to_dataset_cli.py" target="_blank" rel="noopener noreferrer">🚀 L3_03 비디오→데이터셋 CLI ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch07_dl_prep_and_augmentation.md" target="_blank" rel="noopener noreferrer">📖 Ch.07 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

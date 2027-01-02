@@ -1,0 +1,106 @@
+"""전/후 비교 2x2 그리드 생성 및 Pillow 연동 한글 텍스트 오버레이 유틸리티."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Sequence
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+FONT_CANDIDATES = (
+    "/System/Library/Fonts/AppleSDGothicNeo.ttc",
+    "/System/Library/Fonts/Supplemental/AppleGothic.ttf",
+    "/usr/share/fonts/truetype/nanum/NanumGothic.ttf",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "C:/Windows/Fonts/malgun.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+)
+
+
+def bgr_to_rgb(img: np.ndarray) -> np.ndarray:
+    """OpenCV BGR 이미지를 Matplotlib/Pillow용 RGB로 변환합니다."""
+    if img.ndim == 2:
+        return cv2.cvtColor(img, cv2.COLOR_GRAY2RGB)
+    return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+
+def ensure_bgr(img: np.ndarray) -> np.ndarray:
+    """단일 채널 또는 3채널 이미지를 항상 uint8 BGR 3채널로 맞춥니다."""
+    arr = np.asarray(img)
+    if arr.dtype != np.uint8:
+        arr = np.clip(arr, 0, 255).astype(np.uint8)
+    if arr.ndim == 2:
+        return cv2.cvtColor(arr, cv2.COLOR_GRAY2BGR)
+    if arr.ndim == 3 and arr.shape[2] == 4:
+        return cv2.cvtColor(arr, cv2.COLOR_BGRA2BGR)
+    return arr.copy()
+
+
+def _load_font(font_size: int = 18) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
+    for candidate in FONT_CANDIDATES:
+        if Path(candidate).exists():
+            try:
+                return ImageFont.truetype(candidate, size=font_size)
+            except OSError:
+                continue
+    return ImageFont.load_default()
+
+
+def draw_korean_text(
+    img: np.ndarray,
+    text: str,
+    pos: tuple[int, int] = (12, 12),
+    font_size: int = 20,
+    color_bgr: tuple[int, int, int] = (255, 255, 255),
+    bg_bgr: tuple[int, int, int] | None = (15, 23, 42),
+) -> np.ndarray:
+    """Pillow를 이용해 OpenCV BGR 이미지에 한글 깨짐 없이 텍스트를 그립니다."""
+    canvas = ensure_bgr(img)
+    pil_img = Image.fromarray(cv2.cvtColor(canvas, cv2.COLOR_BGR2RGB))
+    draw = ImageDraw.Draw(pil_img)
+    font = _load_font(font_size)
+    x, y = pos
+    if bg_bgr is not None:
+        bbox = draw.textbbox((x, y), text, font=font)
+        pad = 4
+        bg_rgb = (bg_bgr[2], bg_bgr[1], bg_bgr[0])
+        draw.rectangle([bbox[0] - pad, bbox[1] - pad, bbox[2] + pad, bbox[3] + pad], fill=bg_rgb)
+    fg_rgb = (color_bgr[2], color_bgr[1], color_bgr[0])
+    draw.text((x, y), text, font=font, fill=fg_rgb)
+    return cv2.cvtColor(np.asarray(pil_img), cv2.COLOR_RGB2BGR)
+
+
+def make_side_by_side(
+    left: np.ndarray,
+    right: np.ndarray,
+    titles: tuple[str, str] = ("Before", "After"),
+    tile_size: tuple[int, int] = (480, 360),
+) -> np.ndarray:
+    """두 이미지를 동일한 크기로 맞춘 뒤 좌우 비교 패널을 반환합니다."""
+    w, h = tile_size
+    l_img = draw_korean_text(cv2.resize(ensure_bgr(left), (w, h)), titles[0], pos=(10, 10), font_size=18)
+    r_img = draw_korean_text(cv2.resize(ensure_bgr(right), (w, h)), titles[1], pos=(10, 10), font_size=18)
+    return np.hstack([l_img, r_img])
+
+
+def make_grid_2x2(
+    images: Sequence[np.ndarray],
+    titles: Sequence[str] | None = None,
+    tile_size: tuple[int, int] = (420, 300),
+) -> np.ndarray:
+    """최대 4장의 이미지를 2x2 비교 그리드로 합성합니다."""
+    w, h = tile_size
+    tiles: list[np.ndarray] = []
+    for idx in range(4):
+        if idx < len(images):
+            tile = cv2.resize(ensure_bgr(images[idx]), (w, h))
+            label = titles[idx] if titles and idx < len(titles) else f"#{idx + 1}"
+            tile = draw_korean_text(tile, label, pos=(10, 10), font_size=17)
+        else:
+            tile = np.full((h, w, 3), 24, dtype=np.uint8)
+        tiles.append(tile)
+    top = np.hstack([tiles[0], tiles[1]])
+    bot = np.hstack([tiles[2], tiles[3]])
+    return np.vstack([top, bot])

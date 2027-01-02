@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.05 엣지·모폴로지·컨투어 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; }
+    thead th { background: #0f172a; color: #7dd3fc; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.05 엣지·모폴로지·컨투어 &amp; 차영상 결함 탐지</h1>
+    <p class="subtitle">Canny/Sobel 엣지, 모폴로지 Open/Close, 컨투어 계층과 정상/결함 절대차(absdiff) 기반 검사 흐름입니다.</p>
+    <section class="kpi-grid">
+      <div class="kpi"><div class="k-label">대표 엣지</div><div class="k-val">Canny</div><div class="k-sub">이중 임계값 (1:2~1:3)</div></div>
+      <div class="kpi"><div class="k-label">점 잡음 제거</div><div class="k-val">MORPH_OPEN</div><div class="k-sub">Erode → Dilate</div></div>
+      <div class="kpi"><div class="k-label">구멍 채움</div><div class="k-val">MORPH_CLOSE</div><div class="k-sub">Dilate → Erode</div></div>
+      <div class="kpi"><div class="k-label">결함 탐지</div><div class="k-val">cv2.absdiff</div><div class="k-sub">정상 vs 결함 차영상</div></div>
+    </section>
+    <section class="card">
+      <h2>고전 비전 외관 검사 5단계 파이프라인</h2>
+      <div class="diag">
+        <svg viewBox="0 0 1080 340" role="img" aria-label="차영상 및 Canny 모폴로지 컨투어 결함 탐지 파이프라인">
+          <defs><marker id="arr5" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+          <rect x="20" y="116" width="180" height="108" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+          <text x="110" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#f8fafc">기준/검사 영상</text>
+          <text x="110" y="188" text-anchor="middle" font-size="12.5" fill="#cbd5e1">clean vs defective</text>
+          <line x1="204" y1="170" x2="236" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr5)"/>
+          <rect x="242" y="116" width="176" height="108" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="330" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#eff6ff">absdiff / Canny</text>
+          <text x="330" y="188" text-anchor="middle" font-size="12.5" fill="#bfdbfe">차이·경계 강조</text>
+          <line x1="422" y1="170" x2="454" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr5)"/>
+          <rect x="460" y="116" width="176" height="108" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+          <text x="548" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#fef3c7">Open / Close</text>
+          <text x="548" y="188" text-anchor="middle" font-size="12.5" fill="#fde68a">잡음 제거·구멍 복원</text>
+          <line x1="640" y1="170" x2="672" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr5)"/>
+          <rect x="678" y="116" width="176" height="108" rx="14" fill="#2e1065" stroke="#a78bfa" stroke-width="2.2"/>
+          <text x="766" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#f5f3ff">findContours</text>
+          <text x="766" y="188" text-anchor="middle" font-size="12.5" fill="#ddd6fe">면적 필터·계층</text>
+          <line x1="858" y1="170" x2="890" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr5)"/>
+          <rect x="896" y="116" width="164" height="108" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+          <text x="978" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#ecfdf5">결함 리포트</text>
+          <text x="978" y="188" text-anchor="middle" font-size="12.5" fill="#a7f3d0">박스·면적 JSON</text>
+        </svg>
+      </div>
+    </section>
+    <section class="card">
+      <h2>모폴로지 연산 비교</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">연산</th><th scope="col">순서</th><th scope="col">핵심 효과</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Erode / Dilate</th><td>단일 연산</td><td>흰 영역 축소 / 확장</td></tr>
+            <tr><th scope="row">Opening</th><td>Erode → Dilate</td><td>배경 흰 점 노이즈 제거</td></tr>
+            <tr><th scope="row">Closing</th><td>Dilate → Erode</td><td>객체 내부 검은 구멍 채움</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 교안 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch05_edge_morph_contour/L1_intro/L1_02_canny_edge_detector.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_02 Canny (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch05_edge_morph_contour/L1_intro/L1_04_contours_hierarchy.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_04 컨투어 계층 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch05_edge_morph_contour/L2_practice/L2_01_part_contour_roi_pipeline.py" target="_blank" rel="noopener noreferrer">🛠️ L2_01 부품 ROI (.py) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch05_edge_morph_contour/L2_practice/L2_02_reference_diff_defect.py" target="_blank" rel="noopener noreferrer">🛠️ L2_02 차영상 결함 (.py) ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch05_edge_morph_contour.md" target="_blank" rel="noopener noreferrer">📖 Ch.05 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

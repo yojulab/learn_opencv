@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.01 기초와 이중 뷰어 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; letter-spacing: -0.02em; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; overflow: hidden; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; overflow: visible; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; vertical-align: top; }
+    thead th { background: #0f172a; color: #7dd3fc; font-weight: 700; }
+    tbody th { color: #f8fafc; font-weight: 700; white-space: nowrap; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+    .pill:hover { filter: brightness(1.08); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.01 기초 &amp; Head/Headless 이중 뷰어</h1>
+    <p class="subtitle">OpenCV 숫자 격자(H×W×C), BGR↔RGB 채널 순서, Pillow 한글 오버레이와 VIEW_MODE=auto|head|headless 자동 분기를 확인합니다.</p>
+    <section class="kpi-grid" aria-label="핵심 지표">
+      <div class="kpi"><div class="k-label">배열 형태</div><div class="k-val">H × W × C</div><div class="k-sub">기본 (480, 640, 3) · uint8</div></div>
+      <div class="kpi"><div class="k-label">채널 순서</div><div class="k-val">BGR → RGB</div><div class="k-sub">Matplotlib 출력 전 변환</div></div>
+      <div class="kpi"><div class="k-label">뷰어 모드</div><div class="k-val">3 Modes</div><div class="k-sub">auto / head / headless</div></div>
+      <div class="kpi"><div class="k-label">한글 렌더링</div><div class="k-val">Pillow Font</div><div class="k-sub">putText 한글 깨짐 대체</div></div>
+    </section>
+    <section class="card">
+      <h2>처리 흐름 다이어그램</h2>
+      <div class="diag">
+        <svg viewBox="0 0 1080 340" role="img" aria-label="Ch.01 cv2.imread 이후 VIEW_MODE 3분기 다이어그램">
+          <defs><marker id="arr1" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+          <rect x="24" y="122" width="210" height="96" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+          <text x="129" y="158" text-anchor="middle" font-size="18" font-weight="800" fill="#f8fafc">cv2.imread()</text>
+          <text x="129" y="188" text-anchor="middle" font-size="13.5" fill="#cbd5e1">BGR · uint8 · None 체크</text>
+          <line x1="236" y1="170" x2="296" y2="170" stroke="#94a3b8" stroke-width="2.6" marker-end="url(#arr1)"/>
+          <rect x="304" y="122" width="220" height="96" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="414" y="158" text-anchor="middle" font-size="18" font-weight="800" fill="#eff6ff">shared.viewer</text>
+          <text x="414" y="188" text-anchor="middle" font-size="13.5" fill="#bfdbfe">VIEW_MODE 환경 감지</text>
+          <path d="M 526 170 C 580 170, 570 68, 636 68 L 700 68" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr1)"/>
+          <path d="M 526 170 L 700 170" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr1)"/>
+          <path d="M 526 170 C 580 170, 570 272, 636 272 L 700 272" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr1)"/>
+          <rect x="708" y="28" width="340" height="80" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="878" y="58" text-anchor="middle" font-size="17" font-weight="800" fill="#eff6ff">VIEW_MODE=auto</text>
+          <text x="878" y="86" text-anchor="middle" font-size="13.5" fill="#bfdbfe">DISPLAY·HighGUI 확인 후 자동 선택</text>
+          <rect x="708" y="130" width="340" height="80" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+          <text x="878" y="160" text-anchor="middle" font-size="17" font-weight="800" fill="#fef3c7">VIEW_MODE=head</text>
+          <text x="878" y="188" text-anchor="middle" font-size="13.5" fill="#fde68a">cv2.imshow() + waitKey() 창 출력</text>
+          <rect x="708" y="232" width="340" height="80" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+          <text x="878" y="262" text-anchor="middle" font-size="17" font-weight="800" fill="#ecfdf5">VIEW_MODE=headless</text>
+          <text x="878" y="290" text-anchor="middle" font-size="13.5" fill="#a7f3d0">imwrite() · Matplotlib 파일 저장</text>
+        </svg>
+      </div>
+    </section>
+    <section class="card">
+      <h2>VIEW_MODE 비교표</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">모드</th><th scope="col">패키지 요구</th><th scope="col">출력 방식</th><th scope="col">권장 환경</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">auto</th><td>환경 자동 진단</td><td>GUI 가능 시 창, 불가 시 저장</td><td>기본 실습</td></tr>
+            <tr><th scope="row">head</th><td>opencv-python</td><td>cv2.imshow() 창 표시</td><td>로컬 PC · X11/WSLg</td></tr>
+            <tr><th scope="row">headless</th><td>opencv-python-headless</td><td>imwrite / Matplotlib</td><td>Docker · CI · 서버</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 교안 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch01_basics_and_viewer/L1_intro/L1_01_imread_shape_dtype.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_01 imread (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch01_basics_and_viewer/L1_intro/L1_02_bgr_rgb_gray_slicing.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_02 BGR/RGB (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch01_basics_and_viewer/L1_intro/L1_05_draw_shapes_korean_text.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_05 한글 텍스트 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch01_basics_and_viewer/L2_practice/L2_01_env_and_viewer_diag.py" target="_blank" rel="noopener noreferrer">🛠️ L2_01 환경 진단 (.py) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch01_basics_and_viewer/L2_practice/L2_02_batch_image_audit.py" target="_blank" rel="noopener noreferrer">🛠️ L2_02 배치 감사 (.py) ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch01_basics_and_viewer.md" target="_blank" rel="noopener noreferrer">📖 Ch.01 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

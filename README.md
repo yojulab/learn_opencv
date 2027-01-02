@@ -1,57 +1,82 @@
-# learn_opencv — Part 2-4. 객체인식 & 트래킹
+# OpenCV 컴퓨터 비전 전처리 & 영상 스트림 실무 (`learn_opencv`)
 
-> **입문자 초(`ch01`) → 입문자 중(`ch02`) → 입문자 상(`ch03`, 구 `ch00`) → Stage A 고전(`ch04`~`ch06`) → Stage B 최신(`ch07`~`ch08`)** 순서로 구성된 실습 저장소입니다.  
-> 모든 챕터는 `ch01_*`부터 시작하며, 기존 `01_beginner.py`·`02_expert.py`·`lab_minimal.ipynb`와 함께 **챕터별 4개의 세부 기능 단독 실행 파일(`step01_*.py` ~ `step04_*.py`, 한글 상세 주석 + `cv2.imshow()`/`matplotlib` 시각화)**을 제공합니다.
+> **AI 엔지니어·컴퓨터 비전 실무 입문자 대상 실습 저장소 & 교안 · GitHub Pages 웹 PPT**  
+> 픽셀·색공간·Head/Headless 이중 뷰어 → 기하·원근·ROI → 명암·히스토그램·HSV 마스킹 → 필터링·이진화 → 엣지·모폴로지·컨투어 결함 탐지 → 멀티스레드 비디오·MJPEG 스트리밍 → PyTorch 텐서·Letterbox·Albumentations BBox 증강까지 **단일 저장소 완주 구조**로 구성했습니다.
 
-## 1. 표준 폴더 구조
+- **웹 PPT (GitHub Pages)**: [홈 포털](https://yojulab.github.io/learn_opencv/) · [프롤로그 (4장)](https://yojulab.github.io/learn_opencv/prologue.html) · [메인 강의 (36장)](https://yojulab.github.io/learn_opencv/lecture.html) · [발표자 창](https://yojulab.github.io/learn_opencv/presenter.html)
+- **도메인 컨텍스트**: 제조·설비 외관 부품 검사(저조도·역광 부품, 기울어진 계기판, 노이즈 혼합 부품, 정상/결함 차영상), 컨베이어 영상 스트림, 객체 검출 데이터셋(COCO/YOLO) 전처리
+- **주요 기술 스택**: OpenCV (`head`/`headless`) · NumPy · Pillow · Matplotlib · Albumentations · FastAPI(MJPEG) · PyTorch 호환 텐서 · Docker Compose
+- **이전 저장소 자산**: 기존 스크립트, 레거시 챕터 및 보조 데이터는 [`etc/README.md`](./etc/README.md)에 안전하게 아카이브했습니다.
 
-```text
-learn_opencv/
-├── .env.example
-├── .gitignore
-├── .vscode/              # settings.json, extensions.json, launch.json
-├── README.md
-├── pyproject.toml
-├── requirements.txt      # opencv-python>=4.10,<5.0 + matplotlib>=3.8 포함
-├── chapters/             # ch01(초) -> ch02(중) -> ch03(상) -> ch04~ch06(고전) -> ch07~ch08(최신)
-├── data/                 # images/(33장), videos/(8개), haar_cascades/(4개), sequences/, poses/, outputs/
-├── dockers/              # 파트 공통 Docker 스택 (part2_dl_app, procps + OpenGL/X11 GUI 지원)
-├── shared/               # env_config.py, cv_backend.py(show_image/plot_and_show_panels), lecture_data.py
-└── etc/                  # legacy_scripts/, machine_learning/, with_IOT/, networks/, ownhaar/, legacy_datasets/, scratch/
+---
+
+## 1. 전체 학습 아키텍처
+
+```mermaid
+flowchart LR
+    C1["Ch.1 픽셀·색공간·뷰어"] --> C2["Ch.2 기하·원근·ROI"]
+    C2 --> C3["Ch.3 명암·히스토그램·HSV"]
+    C3 --> C4["Ch.4 필터링·이진화"]
+    C4 --> C5["Ch.5 엣지·모폴로지·컨투어"]
+    C5 --> C6["Ch.6 비디오·스트리밍"]
+    C6 --> C7["Ch.7 딥러닝 전처리·증강"]
 ```
 
-## 2. 커리큘럼 구성 (8개 챕터 × 4개 세부 기능 = 32개 `step*.py`)
+```mermaid
+flowchart TD
+    L1["L1_intro: .py + .ipynb (Colab·로컬 단계별 입문)"] --> L2["L2_practice: .py 전용 (shared 모듈화·실전 파이프라인)"]
+    L2 --> L3["L3_advanced: .py 전용 (Ch.06~07 CLI·이벤트 레코더 확장)"]
+```
 
-| 단계 | 번호 | 디렉터리 | 핵심 주제 | 주요 입력 자산 (`data/`) |
-| :---: | :---: | :--- | :--- | :--- |
-| **입문자 초** | `ch01` | [ch01_beginner_low_pixel_window_and_drawing](./chapters/ch01_beginner_low_pixel_window_and_drawing/README.md) | `read_write_image`, `imshow` 윈도우 제어, `book.jpg` ROI 행렬 반전, 브러시 캔버스, `stackImages` 2×3 격자 (`legacy_scripts/basic/` 통합) | `images/{load_image.jpg,lena.png,book.jpg}` |
-| **입문자 중** | `ch02` | [ch02_beginner_mid_processing_transform_and_stereo](./chapters/ch02_beginner_mid_processing_transform_and_stereo/README.md) | 명암비/히스토그램(`draw_histo`), 전역·Otsu·적응형 이진화, 아핀/문서 스캐너 투시 변환, 스테레오 깊이맵·QR 코드 (`processing/`+`basic/`+`detection/` 통합) | `images/{contrast.jpg,sudoku.jpg,namecard_01.jpg,tsukuba_L.png,qr_01.png}` |
-| **입문자 상** | `ch03` | [ch03_beginner_high_mat_bitwise_and_stream](./chapters/ch03_beginner_high_mat_bitwise_and_stream/README.md) | `Mat`/채널, ROI, 보간법, 도형/텍스트, Bitwise 로고 합성, 비디오 스트림 *(구 `ch00` 내용 유지)* | `images/{lena.png,opencv_logo.png}`, `videos/roadway_01.mp4` |
-| **Stage A (고전)** | `ch04` | [ch04_classic_contour_cascade_and_hsv_tracking](./chapters/ch04_classic_contour_cascade_and_hsv_tracking/README.md) | Contour 도형 분류, 도로 차선 ROI+`HoughLinesP`, Haar Cascade 얼굴 검출, HSV/CamShift 단일 추적 | `images/{shapes.png,faces.jpg}`, `haar_cascades/*.xml`, `sequences/conveyor_mot_frames.npz` |
-| **Stage A (고전)** | `ch05` | [ch05_classic_motion_kalman_sort](./chapters/ch05_classic_motion_kalman_sort/README.md) | 적응형 배경 차분, Lucas-Kanade 광학 흐름, 칼만 필터, 헝가리안 IoU SORT | `sequences/conveyor_mot_frames.npz`, `sequences/mot_detections_and_gt.json` |
-| **Stage A (고전)** | `ch06` | [ch06_classic_appearance_roi_mota](./chapters/ch06_classic_appearance_roi_mota/README.md) | 외관 매칭(Color Hist+HOG), 마할라노비스, Two-Stream, 멀티스레드 큐, CCW/ROI/MOTA | `sequences/conveyor_mot_frames.npz`, `sequences/mot_detections_and_gt.json` |
-| **Stage B (최신)** | `ch07` | [ch07_modern_bytetrack_botsort](./chapters/ch07_modern_bytetrack_botsort/README.md) | ByteTrack(2단계), BoT-SORT(Affine CMC + Re-ID), OC-SORT 비교 | `sequences/mot_detections_and_gt.json` |
-| **Stage B (최신)** | `ch08` | [ch08_modern_pose_hota_async_pipeline](./chapters/ch08_modern_pose_hota_async_pipeline/README.md) | 17관절 낙상/침입 감지, 시공간 어텐션, IDF1/HOTA, Cross-Cam Re-ID, asyncio 큐 | `poses/worker_keypoints_seq.json` |
+---
 
-## 3. Windows OS에서 `cv2.imshow()` · `matplotlib` 시각화 사용법
+## 2. 표준 디렉터리 구조 및 허브 문서
 
-- Part 2 공통 컨테이너(`part2_dl_app`)에는 **`procps`**(Antigravity IDE 연동), **`libgl1`, `libglib2.0-0`, `libsm6`, `libxext6`, `libxrender1`, X11/XCB**, **`opencv-python`**, **`matplotlib`**가 기본 설치되어 있습니다.
-- Windows에서 **VcXsrv(XLaunch)** 실행 시 `Disable access control` 체크 후 기본값(`DISPLAY=host.docker.internal:0.0`)으로 바로 `cv2.imshow()` 창을 볼 수 있으며, X 서버가 꺼져 있으면 크래시 없이 `data/outputs/*.png`로 저장됩니다.
-- 상세 설정: [`dockers/README.md`](./dockers/README.md)
+| 경로 | 허브 안내 | 역할 |
+| :--- | :--- | :--- |
+| `chapters/` | [chapters/README.md](./chapters/README.md) | `ch01`~`ch07` 및 하위 `L1_intro`/`L2_practice`/`L3_advanced` 전체 코드 |
+| `docs/` | [docs/README.md](./docs/README.md) | `ch01`~`ch07` 교안, Pure-SVG 웹 PPT(`index.html`/`lecture.html`/`prologue.html`), 시각화 대시보드(`viz/`) |
+| `shared/` | [shared/README.md](./shared/README.md) | 공통 경로·시드(`config.py`), Head/Headless 뷰어(`viewer.py`), 그리드·한글 폰트(`grid_utils.py`), 비디오 I/O(`video_io.py`) |
+| `data/` | [data/README.md](./data/README.md) | 합성 샘플 생성기(`generate_synthetic_assets.py`) 및 `data/samples/` 산출물 안내 |
+| `dockers/` | [dockers/README.md](./dockers/README.md) | `app` / `head` (GUI·X11) / `headless` (CI·MJPEG) 분리 Docker Compose |
+| `etc/` | [etc/README.md](./etc/README.md) | 레거시 스크립트, 이전 챕터 및 주제 외 자료 아카이브 |
+| `tests/` | `tests/test_dod.py` | Ruff/노트북 1:1/README 다이어그램/내부 링크/스모크 DoD 검증 |
+
+---
+
+## 3. 챕터별 교안 및 실습 코드 맵
+
+| 챕터 | 챕터 안내 (`README.md`) | 교안 (`docs/`) | `L1_intro/` (`.py`+`.ipynb`) | `L2_practice/` (`.py`) | `L3_advanced/` (`.py`) |
+| :---: | :--- | :--- | :---: | :---: | :---: |
+| **Ch.1** | [ch01_basics_and_viewer](./chapters/ch01_basics_and_viewer/README.md) | [교안](./docs/ch01_basics_and_viewer.md) | [5쌍](./chapters/ch01_basics_and_viewer/L1_intro/README.md) | [2개](./chapters/ch01_basics_and_viewer/L2_practice/README.md) | - |
+| **Ch.2** | [ch02_geometry_and_roi](./chapters/ch02_geometry_and_roi/README.md) | [교안](./docs/ch02_geometry_and_roi.md) | [5쌍](./chapters/ch02_geometry_and_roi/L1_intro/README.md) | [2개](./chapters/ch02_geometry_and_roi/L2_practice/README.md) | - |
+| **Ch.3** | [ch03_color_and_histogram](./chapters/ch03_color_and_histogram/README.md) | [교안](./docs/ch03_color_and_histogram.md) | [5쌍](./chapters/ch03_color_and_histogram/L1_intro/README.md) | [2개](./chapters/ch03_color_and_histogram/L2_practice/README.md) | - |
+| **Ch.4** | [ch04_filter_and_threshold](./chapters/ch04_filter_and_threshold/README.md) | [교안](./docs/ch04_filter_and_threshold.md) | [5쌍](./chapters/ch04_filter_and_threshold/L1_intro/README.md) | [2개](./chapters/ch04_filter_and_threshold/L2_practice/README.md) | - |
+| **Ch.5** | [ch05_edge_morph_contour](./chapters/ch05_edge_morph_contour/README.md) | [교안](./docs/ch05_edge_morph_contour.md) | [5쌍](./chapters/ch05_edge_morph_contour/L1_intro/README.md) | [2개](./chapters/ch05_edge_morph_contour/L2_practice/README.md) | - |
+| **Ch.6** | [ch06_video_and_streaming](./chapters/ch06_video_and_streaming/README.md) | [교안](./docs/ch06_video_and_streaming.md) | [4쌍](./chapters/ch06_video_and_streaming/L1_intro/README.md) | [2개](./chapters/ch06_video_and_streaming/L2_practice/README.md) | [모션 이벤트 레코더](./chapters/ch06_video_and_streaming/L3_advanced/README.md) |
+| **Ch.7** | [ch07_dl_prep_and_augmentation](./chapters/ch07_dl_prep_and_augmentation/README.md) | [교안](./docs/ch07_dl_prep_and_augmentation.md) | [5쌍](./chapters/ch07_dl_prep_and_augmentation/L1_intro/README.md) | [2개](./chapters/ch07_dl_prep_and_augmentation/L2_practice/README.md) | [비디오→데이터셋 CLI](./chapters/ch07_dl_prep_and_augmentation/L3_advanced/README.md) |
+
+---
 
 ## 4. 설치 및 실행 가이드
 
+### 의존성 설치 & 합성 샘플 생성
 ```bash
-# 개별 세부 기능 실행 (PYTHONPATH 불필요)
-python chapters/ch01_beginner_low_pixel_window_and_drawing/step04_stack_multiple_images_grid.py
-python chapters/ch02_beginner_mid_processing_transform_and_stereo/step04_stereo_disparity_and_qr_detect.py
-python chapters/ch04_classic_contour_cascade_and_hsv_tracking/02_expert.py
+pip install -e ".[headless,dev]"
+python data/generate_synthetic_assets.py
+```
 
-# 전체 회귀 테스트
-pytest chapters -v
+### Head (GUI 창) 환경 사용 시
+```bash
+# opencv-python과 opencv-python-headless 혼재 설치를 피하고 한 가지 패키지 세트만 설치하세요.
+pip uninstall -y opencv-python-headless
+pip install -e ".[head,dev]"
+```
 
-# PART2 공통 컨테이너 (part2_dl_app)
-cd dockers
-./run.sh clone learn_opencv
-./run.sh test learn_opencv
+### Jupytext 변환 및 자동 검증 (DoD)
+```bash
+ruff check .
+jupytext --to ipynb chapters/ch*/L1_intro/*.py
+python -m compileall -q shared chapters data
+pytest -v
 ```

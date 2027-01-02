@@ -20,12 +20,49 @@ services:
       LIBGL_ALWAYS_INDIRECT: ${LIBGL_ALWAYS_INDIRECT:-1}
       LECTURE_VISUAL_MODE: ${LECTURE_VISUAL_MODE:-auto}
       LECTURE_WAITKEY_MS: ${LECTURE_WAITKEY_MS:-1500}
+      VIEW_MODE: ${VIEW_MODE:-auto}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     volumes:
       - part2_dl_apps:/apps
       - /tmp/.X11-unix:/tmp/.X11-unix:rw
     working_dir: /apps
+    stdin_open: true
+    tty: true
+
+  opencv_head:
+    build:
+      context: ..
+      dockerfile: dockers/Dockerfile.head
+    container_name: learn_opencv_head
+    profiles: ["head"]
+    environment:
+      DISPLAY: ${DISPLAY:-host.docker.internal:0.0}
+      QT_X11_NO_MITSHM: ${QT_X11_NO_MITSHM:-1}
+      LIBGL_ALWAYS_INDIRECT: ${LIBGL_ALWAYS_INDIRECT:-1}
+      VIEW_MODE: head
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ..:/workspace
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    working_dir: /workspace
+    stdin_open: true
+    tty: true
+
+  opencv_headless:
+    build:
+      context: ..
+      dockerfile: dockers/Dockerfile.headless
+    container_name: learn_opencv_headless
+    profiles: ["headless"]
+    environment:
+      VIEW_MODE: headless
+    ports:
+      - "8000:8000"
+    volumes:
+      - ..:/workspace
+    working_dir: /workspace
     stdin_open: true
     tty: true
 

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko" class="home-html">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenCV 컴퓨터 비전 전처리 &amp; 영상 스트림 실무 | Web PPT Home</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="deck.css">
+</head>
+<body class="home-page">
+  <a href="#main-content" class="skip-link visually-hidden">본문으로 건너뛰기</a>
+  <main id="main-content" class="home-shell" aria-label="OpenCV 컴퓨터 비전 전처리 웹 PPT 홈 포털">
+    <section class="home-hero">
+      <div class="home-profile">
+        <div class="profile-img-wrap">
+          <img src="assets/profile_ohsanghun.jpg" alt="오상훈 대표 프로필 이미지" class="profile-img">
+        </div>
+        <div class="home-hero-copy">
+          <div class="row" style="gap:10px;flex-wrap:wrap">
+            <span class="chip" style="background:rgba(75,227,166,.16);color:#4BE3A6">Let's AX. · learn_opencv (3 Parts · 7 Chapters)</span>
+            <a class="edu-sheet-btn" href="https://github.com/yojulab/learn_opencv" target="_blank" rel="noopener noreferrer">💻 GitHub 저장소 ↗</a>
+            <a class="edu-sheet-btn" href="https://github.com/yojulab/learn_opencv/blob/main/dockers/README.md" target="_blank" rel="noopener noreferrer">🐳 Docker 가이드 ↗</a>
+            <a class="edu-sheet-btn" href="https://github.com/yojulab/learn_opencv/blob/main/data/generate_synthetic_assets.py" target="_blank" rel="noopener noreferrer">🧪 합성 샘플 생성기 ↗</a>
+          </div>
+          <h1 class="home-title">OpenCV 컴퓨터 비전 전처리 &amp;<br>영상 스트림 실무</h1>
+          <p class="home-sub"><strong style="color:#EEF1F8">연습문제·긴 코드 대신 다이어그램·비교표·GitHub 바로가기 링크로 익히는 초급자 맞춤 강의 웹 PPT</strong></p>
+          <div class="home-qr-row">
+            <a class="qr-card" href="https://www.linkedin.com/in/oh-sanghun-5a5b11b9/" target="_blank" rel="noopener noreferrer">
+              <img src="assets/qr_linkedin.svg" alt="LinkedIn QR 코드">
+              <div><strong>LinkedIn</strong><span>/in/oh-sanghun-5a5b11b9</span></div>
+            </a>
+            <a class="qr-card" href="https://www.facebook.com/otter.oh" target="_blank" rel="noopener noreferrer">
+              <img src="assets/qr_facebook.svg" alt="Facebook QR 코드">
+              <div><strong>Facebook</strong><span>/otter.oh</span></div>
+            </a>
+          </div>
+          <div class="home-qr-row" style="margin-top:12px">
+            <div class="qr-card" style="background:rgba(47,107,255,.12);border-color:rgba(127,164,255,.35)">
+              <div>
+                <strong style="color:#B4CDFF">선수 지식</strong>
+                <span>Python 기초 · NumPy 배열 기초</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-decks" aria-label="강의 PPT 및 파트별 바로가기">
+      <h2 class="home-sec-title">강의 PPT 선택 (전체 / 파트별 바로 시작)</h2>
+      <div class="deck-grid">
+        <a class="deck-card" href="prologue.html">
+          <span class="chip" style="background:#DCE6FF;color:#1E4FD0;align-self:flex-start">Prologue · 4 Slides</span>
+          <h3>입문 오리엔테이션: 왜 전처리·뷰어 설계가 먼저일까?</h3>
+          <p>강사 소개, GUI 충돌과 저품질 입력이 만드는 실전 장애(<code>[A]</code> 키 공개), 4대 안전 원칙, 합성 샘플 자산 구조를 다룹니다.</p>
+          <span class="deck-cta">프롤로그 열기 →</span>
+        </a>
+
+        <a class="deck-card" href="lecture.html">
+          <span class="chip" style="background:#D5F2E6;color:#0B8A5F;align-self:flex-start">Main · 3 Parts · 7 Chapters · 36 Slides</span>
+          <h3>OpenCV 실무 전체 본편 (통합 36장)</h3>
+          <p>Opening → Part 1(Ch.01~02) → Part 2(Ch.03~05) → Part 3(Ch.06~07) → Closing 치트시트까지 다이어그램·표·GitHub 링크로 한 번에 완주합니다.</p>
+          <span class="deck-cta">전체 강의 열기 →</span>
+        </a>
+
+        <a class="deck-card" href="lecture.html#p1-intro">
+          <span class="chip" style="background:#DCE6FF;color:#1E4FD0;align-self:flex-start">Part 1 · Ch.01~02 (9 Slides)</span>
+          <h3>기초·뷰어 &amp; 기하·ROI</h3>
+          <p><code>imread</code>·BGR/RGB, <code>VIEW_MODE=auto|head|headless</code> 이중 뷰어, 보간법·Affine·4점 Homography 계기판 정면 보정.</p>
+          <span class="deck-cta">Part 1 바로 열기 →</span>
+        </a>
+
+        <a class="deck-card" href="lecture.html#p2-intro">
+          <span class="chip" style="background:#FDEFD3;color:#9A5B00;align-self:flex-start">Part 2 · Ch.03~05 (13 Slides)</span>
+          <h3>명암·필터링·엣지·컨투어</h3>
+          <p>HE vs CLAHE, HSV 마스킹, Gaussian/Median/Bilateral, Otsu/Adaptive 이진화, Sobel/Canny, 모폴로지, 차영상 결함 탐지.</p>
+          <span class="deck-cta">Part 2 바로 열기 →</span>
+        </a>
+
+        <a class="deck-card" href="lecture.html#p3-intro">
+          <span class="chip" style="background:#E6E0FF;color:#5B3FD6;align-self:flex-start">Part 3 · Ch.06~07 (9 Slides)</span>
+          <h3>비디오 스트림 &amp; 딥러닝 증강</h3>
+          <p>MOG2 배경 차분, 멀티스레드 리더, Headless MJPEG 웹 뷰어, HWC→CHW 정규화, Letterbox, Albumentations BBox 증강.</p>
+          <span class="deck-cta">Part 3 바로 열기 →</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="home-table-card" aria-labelledby="chapter-map-heading">
+      <h2 id="chapter-map-heading" class="home-sec-title" style="margin-bottom:14px">전체 7챕터 학습 지도 &amp; GitHub 코드 허브</h2>
+      <div class="table-wrapper home-table-wrap" tabindex="0" role="region" aria-labelledby="chapter-map-heading">
+        <table class="tbl tbl-sm">
+          <caption class="visually-hidden">Part별 7개 챕터 슬라이드, 시각화 대시보드, 교안 및 코드 바로가기 목록</caption>
+          <thead>
+            <tr>
+              <th scope="col">Part</th>
+              <th scope="col">챕터</th>
+              <th scope="col">초급자 핵심 주제</th>
+              <th scope="col">웹 PPT</th>
+              <th scope="col">시각화</th>
+              <th scope="col">교안 &amp; 코드 (GitHub)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Part 1</th>
+              <td data-label="챕터"><b>Ch.01</b> 기초·뷰어</td>
+              <td data-label="초급자 핵심 주제">imread/BGR/RGB, Head·Headless 뷰어, 한글 오버레이</td>
+              <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch01-concept">슬라이드 ↗</a></td>
+              <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch01_basics_and_viewer.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
+              <td data-label="교안 &amp; 코드 (GitHub)"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch01_basics_and_viewer.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_opencv/tree/main/chapters/ch01_basics_and_viewer" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
+            </tr>
+            <tr>
+              <th scope="row">Part 1</th>
+              <td data-label="챕터"><b>Ch.02</b> 기하·ROI</td>
+              <td data-label="초급자 핵심 주제">Resize 보간법, 회전·반전, Affine, Homography 원근 보정</td>
+              <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch02-concept">슬라이드 ↗</a></td>
+              <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch02_geometry_and_roi.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
+              <td data-label="교안 &amp; 코드 (GitHub)"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch02_geometry_and_roi.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_opencv/tree/main/chapters/ch02_geometry_and_roi" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
+            </tr>
+            <tr>
+              <th scope="row">Part 2</th>
+              <td data-label="챕터"><b>Ch.03</b> 명암·색공간</td>
+              <td data-label="초급자 핵심 주제">명암·대비 클리핑, 히스토그램, HE/CLAHE, HSV 마스킹</td>
+              <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch03-concept">슬라이드 ↗</a></td>
+              <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch03_color_and_histogram.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
+              <td data-label="교안 &amp; 코드 (GitHub)"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch03_color_and_histogram.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_opencv/tree/main/chapters/ch03_color_and_histogram" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
+            </tr>
+            <tr>
+              <th scope="row">Part 2</th>
+              <td data-label="챕터"><b>Ch.04</b> 필터·이진화</td>
+              <td data-label="초급자 핵심 주제">Gaussian/Median/Bilateral, Otsu·Adaptive 이진화</td>
+              <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch04-concept">슬라이드 ↗</a></td>
+              <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch04_filter_and_threshold.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
+              <td data-label="교안 &amp; 코드 (GitHub)"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch04_filter_and_threshold.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_opencv/tree/main/chapters/ch04_filter_and_threshold" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
+            </tr>
+            <tr>
+              <th scope="row">Part 2</th>
+              <td data-label="챕터"><b>Ch.05</b> 엣지·컨투어</td>
+              <td data-label="초급자 핵심 주제">Sobel/Canny, 모폴로지, 컨투어 계층, 차영상 결함 탐지</td>
+              <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch05-concept">슬라이드 ↗</a></td>
+              <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch05_edge_morph_contour.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
+              <td data-label="교안 &amp; 코드 (GitHub)"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch05_edge_morph_contour.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_opencv/tree/main/chapters/ch05_edge_morph_contour" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
+            </tr>
+            <tr>
+              <th scope="row">Part 3</th>
+              <td data-label="챕터"><b>Ch.06</b> 비디오·스트림</td>
+              <td data-label="초급자 핵심 주제">VideoCapture/Writer, MOG2, 멀티스레드, MJPEG 웹 뷰어</td>
+              <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch06-concept">슬라이드 ↗</a></td>
+              <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch06_video_and_streaming.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
+              <td data-label="교안 &amp; 코드 (GitHub)"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch06_video_and_streaming.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_opencv/tree/main/chapters/ch06_video_and_streaming" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
+            </tr>
+            <tr>
+              <th scope="row">Part 3</th>
+              <td data-label="챕터"><b>Ch.07</b> 딥러닝·증강</td>
+              <td data-label="초급자 핵심 주제">HWC→CHW 정규화, Letterbox, COCO↔YOLO, Albumentations</td>
+              <td data-label="웹 PPT"><a class="code-link-pill py" href="lecture.html#ch07-concept">슬라이드 ↗</a></td>
+              <td data-label="시각화"><a class="code-link-pill viz" href="viz/ch07_dl_prep_and_augmentation.html" target="_blank" rel="noopener noreferrer">🎨 viz ↗</a></td>
+              <td data-label="교안 &amp; 코드 (GitHub)"><div class="link-group"><a class="code-link-pill doc" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch07_dl_prep_and_augmentation.md" target="_blank" rel="noopener noreferrer">📖 교안</a><a class="code-link-pill ipynb" href="https://github.com/yojulab/learn_opencv/tree/main/chapters/ch07_dl_prep_and_augmentation" target="_blank" rel="noopener noreferrer">📂 코드</a></div></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

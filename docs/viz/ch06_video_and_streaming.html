@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
+  <title>Ch.06 비디오와 스트리밍 | 시각화 대시보드</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; margin: 0; padding: 20px 24px 32px; background: #0b1120; color: #e2e8f0; line-height: 1.5; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    h1 { color: #38bdf8; margin: 0 0 6px; font-size: 22px; }
+    h2 { color: #f8fafc; margin: 0 0 10px; font-size: 16px; }
+    .subtitle { color: #94a3b8; margin: 0 0 16px; font-size: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: #131c31; border: 1px solid #26344f; border-radius: 12px; padding: 12px 14px; }
+    .k-label { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .k-val { font-size: 18px; font-weight: 800; color: #f8fafc; margin-top: 3px; font-family: "JetBrains Mono", monospace; }
+    .k-sub { font-size: 12px; color: #7dd3fc; margin-top: 2px; }
+    .card { background: #131c31; border: 1px solid #26344f; border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+    .diag { background: #020617; border: 1px solid #1e293b; border-radius: 10px; padding: 14px 16px; text-align: center; }
+    .diag svg { width: 100%; height: auto; min-height: 250px; display: block; margin: 0 auto; }
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { border: 1px solid #26344f; padding: 8px 10px; text-align: left; }
+    thead th { background: #0f172a; color: #7dd3fc; }
+    .links { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <h1>Ch.06 비디오 I/O, MOG2 &amp; Headless MJPEG 스트리밍</h1>
+    <p class="subtitle">멀티스레드 프레임 리더로 지연을 없애고, FastAPI MJPEG 웹 뷰어 및 L3 모션 이벤트 레코더로 확장합니다.</p>
+    <section class="kpi-grid">
+      <div class="kpi"><div class="k-label">샘플 영상</div><div class="k-val">15fps × 3s</div><div class="k-sub">conveyor_3s.mp4 (45프레임)</div></div>
+      <div class="kpi"><div class="k-label">배경 차분</div><div class="k-val">MOG2</div><div class="k-sub">이동 객체 마스크 추출</div></div>
+      <div class="kpi"><div class="k-label">지연 제거</div><div class="k-val">Multi-Thread</div><div class="k-sub">최신 프레임 1장 유지</div></div>
+      <div class="kpi"><div class="k-label">웹 뷰어</div><div class="k-val">FastAPI MJPEG</div><div class="k-sub">Headless 브라우저 확인</div></div>
+    </section>
+    <section class="card">
+      <h2>멀티스레드 스트림 &amp; 이벤트 레코더 구조</h2>
+      <div class="diag">
+        <svg viewBox="0 0 1080 340" role="img" aria-label="Ch.06 멀티스레드 리더 MOG2 FastAPI MJPEG 및 모션 레코더 흐름">
+          <defs><marker id="arr6" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
+          <rect x="28" y="120" width="200" height="100" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
+          <text x="128" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#f8fafc">VideoCapture</text>
+          <text x="128" y="188" text-anchor="middle" font-size="13" fill="#cbd5e1">conveyor_3s.mp4</text>
+          <line x1="232" y1="170" x2="274" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr6)"/>
+          <rect x="280" y="120" width="210" height="100" rx="14" fill="#17294f" stroke="#60a5fa" stroke-width="2.2"/>
+          <text x="385" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#eff6ff">Thread Reader</text>
+          <text x="385" y="188" text-anchor="middle" font-size="13" fill="#bfdbfe">최신 프레임 교체</text>
+          <line x1="494" y1="170" x2="536" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr6)"/>
+          <rect x="542" y="120" width="180" height="100" rx="14" fill="#3b270b" stroke="#fbbf24" stroke-width="2.2"/>
+          <text x="632" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#fef3c7">MOG2</text>
+          <text x="632" y="188" text-anchor="middle" font-size="13" fill="#fde68a">움직임 면적 감지</text>
+          <path d="M 726 170 C 770 170, 770 96, 816 96" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr6)"/>
+          <path d="M 726 170 C 770 170, 770 244, 816 244" fill="none" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr6)"/>
+          <rect x="822" y="54" width="230" height="84" rx="14" fill="#2e1065" stroke="#a78bfa" stroke-width="2.2"/>
+          <text x="937" y="90" text-anchor="middle" font-size="16" font-weight="800" fill="#f5f3ff">MJPEG 웹 뷰어</text>
+          <text x="937" y="116" text-anchor="middle" font-size="12.5" fill="#ddd6fe">FastAPI /video_feed</text>
+          <rect x="822" y="202" width="230" height="84" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>
+          <text x="937" y="238" text-anchor="middle" font-size="16" font-weight="800" fill="#ecfdf5">이벤트 레코더 (L3)</text>
+          <text x="937" y="264" text-anchor="middle" font-size="12.5" fill="#a7f3d0">MP4 클립 + JSON 로그</text>
+        </svg>
+      </div>
+    </section>
+    <section class="card">
+      <h2>읽기 루프 구조 비교</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">방식</th><th scope="col">지연</th><th scope="col">적합 환경</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">단일 루프 동기 읽기</th><td>처리 느릴수록 증가</td><td>오프라인 MP4 배치</td></tr>
+            <tr><th scope="row">멀티스레드 리더</th><td>낮음 (최신 프레임 유지)</td><td>웹캠·RTSP 실시간 스트림</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="card">
+      <h2>GitHub 코드 &amp; 교안 바로가기</h2>
+      <div class="links">
+        <a class="pill" style="background:rgba(245,165,36,.18);color:#fde68a;border:1px solid rgba(251,191,36,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch06_video_and_streaming/L1_intro/L1_03_bg_subtraction_mog2.ipynb" target="_blank" rel="noopener noreferrer">📓 L1_03 MOG2 (.ipynb) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch06_video_and_streaming/L2_practice/L2_01_multithread_stream_reader.py" target="_blank" rel="noopener noreferrer">🛠️ L2_01 멀티스레드 리더 (.py) ↗</a>
+        <a class="pill" style="background:rgba(16,185,129,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch06_video_and_streaming/L2_practice/L2_02_headless_mjpeg_web_viewer.py" target="_blank" rel="noopener noreferrer">🛠️ L2_02 MJPEG 뷰어 (.py) ↗</a>
+        <a class="pill" style="background:rgba(139,92,246,.2);color:#ddd6fe;border:1px solid rgba(167,139,250,.45)" href="https://github.com/yojulab/learn_opencv/blob/main/chapters/ch06_video_and_streaming/L3_advanced/L3_03_motion_event_recorder.py" target="_blank" rel="noopener noreferrer">🚀 L3_03 이벤트 레코더 (.py) ↗</a>
+        <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch06_video_and_streaming.md" target="_blank" rel="noopener noreferrer">📖 Ch.06 교안 ↗</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

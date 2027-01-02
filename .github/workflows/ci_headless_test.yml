@@ -1,0 +1,41 @@
+name: CI Headless Test (learn_opencv)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      VIEW_MODE: headless
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies (headless + dev)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[headless,dev]"
+      - name: Generate synthetic assets
+        run: python data/generate_synthetic_assets.py
+      - name: Lint with Ruff
+        run: ruff check .
+      - name: Verify L1_intro Jupytext 1:1 notebooks
+        run: |
+          python - <<'EOF'
+          from pathlib import Path
+          l1_py = sorted(Path("chapters").glob("ch*/L1_intro/L1_*.py"))
+          assert l1_py, "No L1_intro python scripts found"
+          for p in l1_py:
+              assert p.with_suffix(".ipynb").exists(), f"Missing notebook for {p}"
+          for folder in ("L2_practice", "L3_advanced"):
+              bad = list(Path("chapters").glob(f"ch*/{folder}/*.ipynb"))
+              assert not bad, f"Unexpected notebooks in {folder}: {bad}"
+          print(f"Verified {len(l1_py)} L1_intro py<->ipynb pairs.")
+          EOF
+      - name: Run pytest DoD suite (headless)
+        run: pytest -v
