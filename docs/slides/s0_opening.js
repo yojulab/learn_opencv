@@ -71,7 +71,7 @@
             <tr><th scope="row">Part 2</th><td><b>Ch.04</b> 필터·이진화</td><td>노이즈 생성, Gaussian/Median/Bilateral, Otsu/Adaptive</td><td>L1(5쌍) · L2(2)</td><td>${codeLinkPill('doc', '교안', 'docs/ch04_filter_and_threshold.md')} ${codeLinkPill('viz', 'viz', 'viz/ch04_filter_and_threshold.html')}</td></tr>
             <tr><th scope="row">Part 2</th><td><b>Ch.05</b> 엣지·컨투어</td><td>Sobel/Laplacian/Canny, 모폴로지, 컨투어 계층, 차영상 결함</td><td>L1(5쌍) · L2(2)</td><td>${codeLinkPill('doc', '교안', 'docs/ch05_edge_morph_contour.md')} ${codeLinkPill('viz', 'viz', 'viz/ch05_edge_morph_contour.html')}</td></tr>
             <tr><th scope="row">Part 3</th><td><b>Ch.06</b> 비디오·스트림</td><td>코덱/FPS 샘플링, MOG2, 멀티스레드 리더, MJPEG 웹 뷰어</td><td>L1(4쌍) · L2(2) · L3(1)</td><td>${codeLinkPill('doc', '교안', 'docs/ch06_video_and_streaming.md')} ${codeLinkPill('viz', 'viz', 'viz/ch06_video_and_streaming.html')}</td></tr>
-            <tr><th scope="row">Part 3</th><td><b>Ch.07</b> 딥러닝·증강</td><td>HWC→CHW 정규화, Letterbox, COCO↔YOLO, Albumentations</td><td>L1(5쌍) · L2(2) · L3(1)</td><td>${codeLinkPill('doc', '교안', 'docs/ch07_dl_prep_and_augmentation.md')} ${codeLinkPill('viz', 'viz', 'viz/ch07_dl_prep_and_augmentation.html')}</td></tr>
+            <tr><th scope="row">Part 3</th><td><b>Ch.07</b> 딥러닝·증강</td><td>HWC→CHW 정규화, Letterbox, COCO↔YOLO, AlbumentationsX</td><td>L1(5쌍) · L2(2) · L3(1)</td><td>${codeLinkPill('doc', '교안', 'docs/ch07_dl_prep_and_augmentation.md')} ${codeLinkPill('viz', 'viz', 'viz/ch07_dl_prep_and_augmentation.html')}</td></tr>
           </tbody>
         </table>
       </div>`;

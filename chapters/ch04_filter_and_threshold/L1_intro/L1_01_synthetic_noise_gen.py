@@ -30,17 +30,19 @@ parser.add_argument("--view-mode", choices=["auto", "head", "headless"], default
 args = parser.parse_known_args()[0]
 
 # %%
+# np.random.default_rng(seed): 재현 가능한 난수 생성기
 rng = np.random.default_rng(args.seed)
 samples_dir = ensure_samples()
+# OpenCV imread() 결과: (H, W, 3) uint8 BGR 이미지
 clean = cv2.imread(str(samples_dir / "reference_clean_part.png"))
 if clean is None:
     raise FileNotFoundError("reference_clean_part.png 로드 실패")
 
-# 가우시안 노이즈
+# 가우시안 노이즈: float32로 연산 후 [0, 255] 클리핑해 uint8 랩어라운드를 방지합니다.
 gauss_noise = rng.normal(0.0, args.sigma, size=clean.shape)
 noisy_gauss = np.clip(clean.astype(np.float32) + gauss_noise, 0, 255).astype(np.uint8)
 
-# 소금-후추(Salt & Pepper) 노이즈
+# 소금-후추(Salt & Pepper) 임펄스 노이즈: 무작위 픽셀의 절반을 255, 절반을 0으로 설정
 noisy_sp = clean.copy()
 h, w = clean.shape[:2]
 n_sp = int(h * w * args.sp_prob)
@@ -49,12 +51,13 @@ xs = rng.integers(0, w, size=n_sp)
 noisy_sp[ys[: n_sp // 2], xs[: n_sp // 2]] = 255
 noisy_sp[ys[n_sp // 2 :], xs[n_sp // 2 :]] = 0
 
-# 혼합 노이즈
+# 혼합 노이즈: 가우시안 위에 소금-후추 노이즈를 추가로 주입
 noisy_mix = noisy_gauss.copy()
 noisy_mix[ys[: n_sp // 2], xs[: n_sp // 2]] = 255
 noisy_mix[ys[n_sp // 2 :], xs[n_sp // 2 :]] = 0
 
 # %%
+# PSNR(dB): 원본 대비 오차의 로그 비율로, 값이 클수록 원본에 가깝습니다.
 psnr_gauss = cv2.PSNR(clean, noisy_gauss)
 psnr_sp = cv2.PSNR(clean, noisy_sp)
 psnr_mix = cv2.PSNR(clean, noisy_mix)

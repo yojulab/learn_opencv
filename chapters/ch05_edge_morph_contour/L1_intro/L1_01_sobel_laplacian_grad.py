@@ -33,13 +33,16 @@ samples_dir = ensure_samples()
 img = cv2.imread(str(samples_dir / "reference_clean_part.png"))
 if img is None:
     raise FileNotFoundError("reference_clean_part.png 로드 실패")
+# 에지 미분 연산은 밝기 변화율만 보므로 단일 채널 그레이스케일(H, W)로 변환합니다.
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
+# 미분값은 음수(밝은→어두운 경계)를 포함하므로 uint8 대신 CV_32F로 계산해 손실을 막습니다.
 sobel_x = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=ksize)
 sobel_y = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=ksize)
 magnitude = cv2.magnitude(sobel_x, sobel_y)
 laplacian = cv2.Laplacian(gray, cv2.CV_32F, ksize=ksize)
 
+# 시각화를 위해 절댓값을 취하고 [0, 255] uint8 범위로 변환합니다.
 sx_u8 = cv2.convertScaleAbs(sobel_x)
 sy_u8 = cv2.convertScaleAbs(sobel_y)
 mag_u8 = np.clip(magnitude, 0, 255).astype(np.uint8)

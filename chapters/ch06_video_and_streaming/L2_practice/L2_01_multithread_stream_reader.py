@@ -24,11 +24,14 @@ from shared.viewer import show_image
 
 
 class ThreadedStreamReader:
-    """I/O 디코딩과 추론/처리를 분리하는 유한 큐 기반 스트림 리더."""
+    """I/O 디코딩(생산자)과 영상 처리/추론(소비자)을 분리하는 유한 큐 스트림 리더."""
 
     def __init__(self, source: str | Path, queue_size: int = 8, drop_oldest: bool = True) -> None:
         self.source = Path(source)
-        self.frame_queue: queue.Queue[tuple[int, float, object] | None] = queue.Queue(maxsize=queue_size)
+        # maxsize로 메모리 폭주를 막고 drop_oldest=True로 실시간 최신 프레임을 우선 유지합니다.
+        self.frame_queue: queue.Queue[tuple[int, float, object] | None] = queue.Queue(
+            maxsize=queue_size
+        )
         self.drop_oldest = drop_oldest
         self._stop_event = threading.Event()
         self._thread: threading.Thread | None = None
@@ -37,12 +40,14 @@ class ThreadedStreamReader:
         self.max_queue_depth = 0
 
     def start(self) -> ThreadedStreamReader:
+        """백그라운드 디코딩 데몬 스레드를 시작합니다."""
         self._stop_event.clear()
         self._thread = threading.Thread(target=self._producer_loop, daemon=True)
         self._thread.start()
         return self
 
     def _producer_loop(self) -> None:
+        """프레임을 읽어 (인덱스, 적재 시각, BGR 배열) 튜플로 큐에 넣는 생산자 루프."""
         idx = 0
         try:
             with open_video_capture(self.source) as cap:
@@ -53,6 +58,7 @@ class ThreadedStreamReader:
                     ts = time.perf_counter()
                     item = (idx, ts, frame)
                     if self.drop_oldest:
+                        # 큐가 가득 찼으면 가장 오래된 프레임을 버리고 최신 프레임을 삽입합니다.
                         while True:
                             try:
                                 self.frame_queue.put_nowait(item)
@@ -69,6 +75,7 @@ class ThreadedStreamReader:
                     self.max_queue_depth = max(self.max_queue_depth, self.frame_queue.qsize())
                     idx += 1
         finally:
+            # 종료 신호(sentinel) None을 큐에 넣어 소비자가 무한 대기하지 않도록 합니다.
             try:
                 self.frame_queue.put(None, timeout=1.0)
             except queue.Full:
@@ -79,9 +86,11 @@ class ThreadedStreamReader:
                 self.frame_queue.put_nowait(None)
 
     def read(self, timeout: float = 1.0) -> tuple[int, float, object] | None:
+        """큐에서 프레임 하나를 꺼냅니다. None 반환 시 스트림 종료를 의미합니다."""
         return self.frame_queue.get(timeout=timeout)
 
     def stop(self) -> None:
+        """생산자 스레드 종료를 요청하고 최대 2초간 합류(join)를 기다립니다."""
         self._stop_event.set()
         if self._thread is not None and self._thread.is_alive():
             self._thread.join(timeout=2.0)
@@ -120,6 +129,7 @@ def main() -> None:
             _ = cv2.GaussianBlur(frame, (5, 5), 0)
             if args.consumer_delay_ms > 0:
                 time.sleep(args.consumer_delay_ms / 1000.0)
+            # 큐 적재 시각부터 처리 완료까지 걸린 지연시간(ms)을 기록합니다.
             latencies_ms.append((time.perf_counter() - enqueued_ts) * 1000.0)
             consumed += 1
             last_frame = draw_korean_text(
@@ -132,6 +142,7 @@ def main() -> None:
         reader.stop()
 
     elapsed = max(1e-6, time.perf_counter() - t0)
+    # 통계 JSON: 읽은/처리/드롭 프레임 수, 최대 큐 깊이, 실효 FPS, 평균 지연시간(ms)
     stats = {
         "source": str(src_path),
         "video_fps": meta.fps,

@@ -32,7 +32,9 @@ img = cv2.imread(str(samples_dir / "reference_clean_part.png"))
 if img is None:
     raise FileNotFoundError("reference_clean_part.png 로드 실패")
 
+# OpenCV uint8 HSV 범위: H=[0, 179](각도/2), S=[0, 255], V=[0, 255]
 hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+# OpenCV uint8 LAB 범위: L=[0, 255](밝기), A=[0, 255](녹-적), B=[0, 255](청-황)
 lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
 
 h_ch, s_ch, v_ch = cv2.split(hsv)
@@ -44,9 +46,9 @@ print(f"[L1_04] LAB 범위: L=[{l_ch.min()},{l_ch.max()}], A=[{a_ch.min()},{a_ch
       f"B=[{b_ch.min()},{b_ch.max()}]")
 
 # %%
-# H 채널은 가시성 향상을 위해 [0, 179] -> 컬러맵 매핑
-h_vis = cv2.applyColorMap(np.clip(h_ch.astype(np.float32) * (255.0 / 179.0), 0, 255).astype(np.uint8),
-                          cv2.COLORMAP_HSV)
+# H 채널은 0~179 범위이므로 시각화 전 0~255로 스케일링한 뒤 컬러맵을 적용합니다.
+h_scaled = np.clip(h_ch.astype(np.float32) * (255.0 / 179.0), 0, 255).astype(np.uint8)
+h_vis = cv2.applyColorMap(h_scaled, cv2.COLORMAP_HSV)
 a_vis = cv2.applyColorMap(a_ch, cv2.COLORMAP_COOL)
 
 grid = make_grid_2x2(
@@ -66,10 +68,15 @@ out_path = show_image(
     view_mode=args.view_mode,
 )
 
-# LAB 채널 비교 패널도 추가 저장
+# LAB 채널 비교 패널도 추가 저장 (항상 headless 파일 저장)
 lab_grid = make_grid_2x2(
     [l_ch, a_vis, b_ch, v_ch],
-    titles=["LAB - L (Luminance)", "LAB - A (Green-Red)", "LAB - B (Blue-Yellow)", "HSV - V (Value)"],
+    titles=[
+        "LAB - L (Luminance)",
+        "LAB - A (Green-Red)",
+        "LAB - B (Blue-Yellow)",
+        "HSV - V (Value)",
+    ],
 )
 lab_out = show_image(
     "L1_04_lab_channels",

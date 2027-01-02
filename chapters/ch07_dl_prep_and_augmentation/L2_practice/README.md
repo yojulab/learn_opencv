@@ -2,7 +2,7 @@
 
 # Chapter 07 · L2_practice: 동기 증강 및 데이터셋 EDA
 
-Albumentations 2.x의 `BboxParams(format="coco", min_visibility=0.3)`로 이미지와 바운딩 박스를 동기 증강하고, `coco_instances.json`과 `yolo/` 라벨 폴더의 품질 결함을 자동 진단합니다.
+AlbumentationsX(`pip install albumentationsx`, `import albumentations as A`)의 `BboxParams(coord_format="coco", min_visibility=0.3)`로 이미지와 바운딩 박스를 동기 증강하고, `coco_instances.json`과 `yolo/` 라벨 폴더의 품질 결함을 자동 진단합니다.
 
 ```mermaid
 flowchart LR

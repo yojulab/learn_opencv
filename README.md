@@ -1,11 +1,11 @@
 # OpenCV 컴퓨터 비전 전처리 & 영상 스트림 실무 (`learn_opencv`)
 
 > **AI 엔지니어·컴퓨터 비전 실무 입문자 대상 실습 저장소 & 교안 · GitHub Pages 웹 PPT**  
-> 픽셀·색공간·Head/Headless 이중 뷰어 → 기하·원근·ROI → 명암·히스토그램·HSV 마스킹 → 필터링·이진화 → 엣지·모폴로지·컨투어 결함 탐지 → 멀티스레드 비디오·MJPEG 스트리밍 → PyTorch 텐서·Letterbox·Albumentations BBox 증강까지 **단일 저장소 완주 구조**로 구성했습니다.
+> 픽셀·색공간·Head/Headless 이중 뷰어 → 기하·원근·ROI → 명암·히스토그램·HSV 마스킹 → 필터링·이진화 → 엣지·모폴로지·컨투어 결함 탐지 → 멀티스레드 비디오·MJPEG 스트리밍 → PyTorch 텐서·Letterbox·AlbumentationsX BBox 증강까지 **단일 저장소 완주 구조**로 구성했습니다.
 
 - **웹 PPT (GitHub Pages)**: [홈 포털](https://yojulab.github.io/learn_opencv/) · [프롤로그 (4장)](https://yojulab.github.io/learn_opencv/prologue.html) · [메인 강의 (36장)](https://yojulab.github.io/learn_opencv/lecture.html) · [발표자 창](https://yojulab.github.io/learn_opencv/presenter.html)
 - **도메인 컨텍스트**: 제조·설비 외관 부품 검사(저조도·역광 부품, 기울어진 계기판, 노이즈 혼합 부품, 정상/결함 차영상), 컨베이어 영상 스트림, 객체 검출 데이터셋(COCO/YOLO) 전처리
-- **주요 기술 스택**: OpenCV (`head`/`headless`) · NumPy · Pillow · Matplotlib · Albumentations · FastAPI(MJPEG) · PyTorch 호환 텐서 · Docker Compose
+- **주요 기술 스택**: OpenCV (`head`/`headless`) · NumPy · Pillow · Matplotlib · AlbumentationsX (`pip install albumentationsx`, `import albumentations as A`) · FastAPI(MJPEG) · PyTorch 호환 텐서 · Docker Compose
 - **이전 저장소 자산**: 기존 스크립트, 레거시 챕터 및 보조 데이터는 [`etc/README.md`](./etc/README.md)에 안전하게 아카이브했습니다.
 
 ---

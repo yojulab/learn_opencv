@@ -24,7 +24,12 @@ from shared.viewer import show_image
 def main() -> None:
     parser = argparse.ArgumentParser(description="모션 면적 임계값 기반 이벤트 레코더")
     parser.add_argument("--source", type=str, default=None, help="입력 비디오 경로")
-    parser.add_argument("--area-threshold", type=int, default=1200, help="모션 감지 최소 전경 픽셀 면적")
+    parser.add_argument(
+        "--area-threshold",
+        type=int,
+        default=1200,
+        help="모션 감지 최소 전경 픽셀 면적",
+    )
     parser.add_argument(
         "--min-contour-area", type=int, default=120, help="노이즈 제외 개별 컨투어 최소 면적"
     )
@@ -38,6 +43,7 @@ def main() -> None:
     snap_path = out_dir / "L3_03_motion_peak_snapshot.png"
     log_path = out_dir / "L3_03_motion_events.json"
 
+    # MOG2 배경 차분기: detectShadows=True로 그림자(127)와 실제 전경(255)을 구분합니다.
     bg_sub = cv2.createBackgroundSubtractorMOG2(history=25, varThreshold=25.0, detectShadows=True)
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
 
@@ -55,6 +61,7 @@ def main() -> None:
                 if not ret:
                     break
                 fg_raw = bg_sub.apply(frame)
+                # 그림자(127)를 제외하고 순수 전경(255)만 남긴 뒤 Opening/Closing으로 정제합니다.
                 fg_bin = np.where(fg_raw == 255, 255, 0).astype(np.uint8)
                 fg_clean = cv2.morphologyEx(fg_bin, cv2.MORPH_OPEN, kernel)
                 fg_clean = cv2.morphologyEx(fg_clean, cv2.MORPH_CLOSE, kernel)
@@ -69,7 +76,7 @@ def main() -> None:
                     total_area += int(area)
                     boxes.append(list(cv2.boundingRect(cnt)))
 
-                # 워밍업 초기 2프레임 제외
+                # MOG2 초기 배경 학습 안정화를 위해 첫 2프레임은 이벤트 판정에서 제외합니다.
                 is_event = idx >= 2 and total_area >= args.area_threshold
                 if is_event:
                     annotated = frame.copy()
@@ -96,7 +103,7 @@ def main() -> None:
                         peak_frame = annotated.copy()
                 idx += 1
 
-    # 임계값이 매우 높아 이벤트가 0건인 경우 마지막 프레임으로 안내 스냅샷 생성
+    # 임계값이 매우 높아 이벤트가 0건인 경우 첫 프레임으로 안내 스냅샷을 생성합니다.
     if peak_frame is None:
         with open_video_capture(src_path) as cap:
             ret, fallback = cap.read()
@@ -113,6 +120,7 @@ def main() -> None:
             view_mode=args.view_mode,
         )
 
+    # JSON 로그: 이벤트 감지 임계값, 녹화 프레임 수, 최대 모션 면적(px), 프레임별 상세 박스
     payload = {
         "source": str(src_path),
         "area_threshold": args.area_threshold,

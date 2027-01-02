@@ -9,7 +9,7 @@
     theme: 'ink',
     dots: true,
     title: 'Part 3 · 비디오 스트림 & 딥러닝 증강 (Ch.06~07)',
-    notes: 'Part 3에서는 정지 이미지를 넘어 실시간 비디오/MJPEG 스트림 처리와 PyTorch·YOLO·Albumentations 기반 딥러닝 전처리 파이프라인으로 연결합니다.',
+    notes: 'Part 3에서는 정지 이미지를 넘어 실시간 비디오/MJPEG 스트림 처리와 PyTorch·YOLO·AlbumentationsX 기반 딥러닝 전처리 파이프라인으로 연결합니다.',
     build(el, A) {
       partDividerSlide(el, A, {
         kicker: 'PART 3 · CH.06 ~ CH.07',
@@ -24,12 +24,12 @@
           { badge: '03', title: '멀티스레드·MJPEG', sub: 'FastAPI 웹 스트림', tone: 'teal' },
           { badge: '04', title: 'HWC→CHW · Letterbox', sub: '비율 유지 텐서 변환', tone: 'amber' },
           { badge: '05', title: 'COCO ↔ YOLO', sub: '포맷 변환 · EDA 검증', tone: 'slate' },
-          { badge: '06', title: 'BBox 동기화 증강', sub: 'Albumentations · CLI', tone: 'green' },
+          { badge: '06', title: 'BBox 동기화 증강', sub: 'AlbumentationsX · CLI', tone: 'green' },
         ],
         tableTitle: 'Part 3 포함 챕터 (L3 확장 포함)',
         rows: [
           ['Ch.06', '비디오·스트림', 'MOG2, 멀티스레드 리더, MJPEG 뷰어, 모션 이벤트 레코더', 'chapters/ch06_video_and_streaming'],
-          ['Ch.07', '딥러닝·증강', 'Letterbox, COCO↔YOLO, Albumentations, 비디오→데이터셋 CLI', 'chapters/ch07_dl_prep_and_augmentation'],
+          ['Ch.07', '딥러닝·증강', 'Letterbox, COCO↔YOLO, AlbumentationsX, 비디오→데이터셋 CLI', 'chapters/ch07_dl_prep_and_augmentation'],
         ],
         highlights: [
           ['L3 심화 확장', 'Ch.06 모션 이벤트 레코더와 Ch.07 비디오→데이터셋 CLI까지 실전 파이프라인 완성'],
@@ -184,7 +184,7 @@
   });
 
   // =========================================================================
-  // Ch.07: 딥러닝 전처리 & Albumentations BBox 증강 (4 Slides)
+  // Ch.07: 딥러닝 전처리 & AlbumentationsX BBox 증강 (4 Slides)
   // =========================================================================
   DECK.slide({
     id: 'ch07-concept',
@@ -233,7 +233,7 @@
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
           <div class="mini-card"><strong>1. COCO ↔ YOLO 포맷 변환</strong><span>COCO 절대좌표(<code>x, y, w, h</code>)를 YOLO 정규화 중심좌표(<code>cx, cy, w, h</code>)로 정확히 변환합니다.</span></div>
           <div class="mini-card"><strong>2. EDA 라벨 결함 검사</strong><span>이미지 범위 이탈, 음수 너비/높이, 클래스 누락, 고아 라벨을 학습 전에 먼저 차단합니다.</span></div>
-          <div class="mini-card"><strong>3. Albumentations 동기화</strong><span><code>BboxParams</code>를 선언해 뒤집기/회전 시 라벨 박스까지 자동으로 동기 변환합니다.</span></div>
+          <div class="mini-card"><strong>3. AlbumentationsX 동기화</strong><span><code>pip install albumentationsx</code>(<code>import albumentations as A</code>)의 <code>BboxParams(coord_format="coco")</code>로 박스까지 동기 변환합니다.</span></div>
         </div>`;
       A(rightCard, 'up', 0.18, { dur: 0.42 });
     },
@@ -244,7 +244,7 @@
     part: 'p3',
     chap: 'Ch.07 비교표 (2/4)',
     theme: 'paper',
-    title: 'Ch.07 · COCO vs YOLO 포맷 & Albumentations 증강 전략',
+    title: 'Ch.07 · COCO vs YOLO 포맷 & AlbumentationsX 증강 전략',
     notes: '데이터셋 포맷 차이와 안전 증강 파라미터의 핵심을 비교합니다.',
     build(el, A) {
       const T = title(el, 'PART 3 · CH.07 FORMAT & AUGMENTATION', 'COCO vs YOLO <span class="hl">포맷 &amp; 증강 비교표</span>', { y: 46 });
@@ -264,7 +264,7 @@
       A(c1, 'up', 0.1, { dur: 0.4 });
 
       const c2 = card(el, { x: 100, y: 550, w: 1720, h: 310, pad: 24 });
-      c2.innerHTML = `<div class="h4" style="margin-bottom:10px">Albumentations 대표 증강과 BBox 안전 규칙</div>
+      c2.innerHTML = `<div class="h4" style="margin-bottom:10px">AlbumentationsX 대표 증강과 BBox 안전 규칙</div>
         <div class="table-wrapper" tabindex="0" role="region" aria-label="증강 기법 비교">
           <table class="tbl tbl-sm">
             <thead><tr><th scope="col">분류</th><th scope="col">대표 변환</th><th scope="col">BBox 좌표 영향</th><th scope="col">안전 옵션</th></tr></thead>
@@ -319,7 +319,7 @@
         vizHref: 'viz/ch07_dl_prep_and_augmentation.html',
         flowSteps: [
           { badge: 'L1-01~02', title: '텐서·Letterbox', tone: 'violet' },
-          { badge: 'L1-03', title: 'Albumentations', tone: 'blue' },
+          { badge: 'L1-03', title: 'AlbumentationsX', tone: 'blue' },
           { badge: 'L1-04~05', title: 'COCO↔YOLO·시각화', tone: 'teal' },
           { badge: 'L2-01~02', title: 'BBox 증강·EDA', tone: 'amber' },
           { badge: 'L3-03', title: '비디오→데이터셋 CLI', tone: 'green' },
@@ -327,7 +327,7 @@
         files: [
           { level: 'L1_intro', title: 'L1_01_hwc_chw_normalize_tensor', desc: 'BGR→RGB, 정규화, HWC→CHW 텐서 변환', output: 'tensor 요약', links: [['ipynb', '.ipynb', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_01_hwc_chw_normalize_tensor.ipynb'], ['py', '.py', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_01_hwc_chw_normalize_tensor.py']] },
           { level: 'L1_intro', title: 'L1_02_yolo_letterbox_padding', desc: '비율 유지 Letterbox 패딩 및 좌표 역변환', output: 'letterbox PNG', links: [['ipynb', '.ipynb', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_02_yolo_letterbox_padding.ipynb'], ['py', '.py', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_02_yolo_letterbox_padding.py']] },
-          { level: 'L1_intro', title: 'L1_03_albumentations_basic', desc: 'Albumentations 기본 광학·기하 증강 파이프라인', output: 'aug 그리드', links: [['ipynb', '.ipynb', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_03_albumentations_basic.ipynb'], ['py', '.py', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_03_albumentations_basic.py']] },
+          { level: 'L1_intro', title: 'L1_03_albumentations_basic', desc: 'AlbumentationsX 기본 광학·기하 증강 파이프라인', output: 'aug 그리드', links: [['ipynb', '.ipynb', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_03_albumentations_basic.ipynb'], ['py', '.py', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_03_albumentations_basic.py']] },
           { level: 'L1_intro', title: 'L1_04_coco_yolo_bbox_convert', desc: 'COCO JSON ↔ YOLO TXT 좌표 상호 변환', output: '변환 검증 JSON', links: [['ipynb', '.ipynb', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_04_coco_yolo_bbox_convert.ipynb'], ['py', '.py', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_04_coco_yolo_bbox_convert.py']] },
           { level: 'L1_intro', title: 'L1_05_bbox_mask_overlay_viz', desc: 'BBox·마스크 오버레이 정합성 육안 검증', output: 'overlay PNG', links: [['ipynb', '.ipynb', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_05_bbox_mask_overlay_viz.ipynb'], ['py', '.py', 'chapters/ch07_dl_prep_and_augmentation/L1_intro/L1_05_bbox_mask_overlay_viz.py']] },
           { level: 'L2_practice', title: 'L2_01_albumentations_bbox_pipeline', desc: 'BBox 동기화 증강 배치 생성 및 저장', output: 'aug_dataset/', links: [['py', '.py', 'chapters/ch07_dl_prep_and_augmentation/L2_practice/L2_01_albumentations_bbox_pipeline.py']] },

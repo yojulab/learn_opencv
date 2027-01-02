@@ -19,6 +19,7 @@ jobs:
       - name: Install dependencies (headless + dev)
         run: |
           python -m pip install --upgrade pip
+          pip install --no-cache-dir "torch>=2.16.0" --index-url https://download.pytorch.org/whl/cpu
           pip install -e ".[headless,dev]"
       - name: Generate synthetic assets
         run: python data/generate_synthetic_assets.py

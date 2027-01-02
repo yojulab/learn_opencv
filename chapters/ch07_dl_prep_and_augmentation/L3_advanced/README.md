@@ -2,13 +2,13 @@
 
 # Chapter 07 · L3_advanced: 심화 과제
 
-동영상에서 키프레임을 샘플링하고 노이즈 저감·CLAHE 대비 개선과 Albumentations 2.x 증강을 적용해 학습용 이미지 데이터셋과 요약 리포트를 자동 생성하는 CLI를 구현합니다.
+동영상에서 키프레임을 샘플링하고 노이즈 저감·CLAHE 대비 개선과 AlbumentationsX(`pip install albumentationsx`, `import albumentations as A`) 증강을 적용해 학습용 이미지 데이터셋과 요약 리포트를 자동 생성하는 CLI를 구현합니다.
 
 ```mermaid
 flowchart LR
     V["입력 비디오"] --> S["프레임 샘플링"]
     S --> E["CLAHE + Denoise"]
-    E --> A["Albumentations 2.x 증강"]
+    E --> A["AlbumentationsX 증강"]
     A --> O["데이터셋 폴더 + 요약 JSON/PNG"]
 ```
 

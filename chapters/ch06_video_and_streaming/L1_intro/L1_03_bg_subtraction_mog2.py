@@ -37,6 +37,9 @@ samples_dir = ensure_samples()
 src_path = Path(args.source) if args.source else samples_dir / "conveyor_3s.mp4"
 out_dir = get_output_dir("ch06")
 
+# history: 배경 학습에 사용할 최근 프레임 수
+# varThreshold: 픽셀이 배경 모델에서 벗어났다고 판단할 마할라노비스 거리 제곱 임계값
+# detectShadows=True: 그림자를 전경(255)과 구분해 회색(127)으로 표시
 bg_sub = cv2.createBackgroundSubtractorMOG2(
     history=30,
     varThreshold=args.var_threshold,
@@ -57,6 +60,7 @@ with open_video_capture(src_path) as cap:
         fg_mask = bg_sub.apply(frame)
         # 그림자(127) 제외하고 순수 전경(255)만 추출
         binary = np.where(fg_mask == 255, 255, 0).astype(np.uint8)
+        # Opening으로 미세 잡점을 제거하고 Closing으로 이동 객체 내부 구멍을 메웁니다.
         opened = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
         cleaned = cv2.morphologyEx(opened, cv2.MORPH_CLOSE, kernel)
 

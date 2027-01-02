@@ -30,7 +30,7 @@
 </head>
 <body>
   <main class="wrap">
-    <h1>Ch.07 딥러닝 전처리 &amp; Albumentations 증강</h1>
+    <h1>Ch.07 딥러닝 전처리 &amp; AlbumentationsX 증강</h1>
     <p class="subtitle">HWC→CHW 텐서 정규화, YOLO Letterbox 패딩, COCO↔YOLO 변환, EDA 검증 및 L3 비디오→데이터셋 CLI를 연결합니다.</p>
     <section class="kpi-grid">
       <div class="kpi"><div class="k-label">텐서 축 변환</div><div class="k-val">HWC → CHW</div><div class="k-sub">transpose(2, 0, 1)</div></div>
@@ -41,7 +41,7 @@
     <section class="card">
       <h2>딥러닝 학습 데이터셋 준비 파이프라인</h2>
       <div class="diag">
-        <svg viewBox="0 0 1080 340" role="img" aria-label="Ch.07 비디오 프레임 추출에서 Letterbox EDA Albumentations 데이터셋 CLI 흐름">
+        <svg viewBox="0 0 1080 340" role="img" aria-label="Ch.07 비디오 프레임 추출에서 Letterbox EDA AlbumentationsX 데이터셋 CLI 흐름">
           <defs><marker id="arr7" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9.2 5 L 0 8.8 z" fill="#94a3b8"/></marker></defs>
           <rect x="20" y="116" width="180" height="108" rx="14" fill="#172240" stroke="#64748b" stroke-width="2.2"/>
           <text x="110" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#f8fafc">이미지 · 영상</text>
@@ -56,7 +56,7 @@
           <text x="548" y="188" text-anchor="middle" font-size="12.5" fill="#fde68a">EDA 결함 사전 검증</text>
           <line x1="640" y1="170" x2="672" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr7)"/>
           <rect x="678" y="116" width="176" height="108" rx="14" fill="#2e1065" stroke="#a78bfa" stroke-width="2.2"/>
-          <text x="766" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#f5f3ff">Albumentations</text>
+          <text x="766" y="160" text-anchor="middle" font-size="16" font-weight="800" fill="#f5f3ff">AlbumentationsX</text>
           <text x="766" y="188" text-anchor="middle" font-size="12.5" fill="#ddd6fe">BBox 동기화 증강</text>
           <line x1="858" y1="170" x2="890" y2="170" stroke="#94a3b8" stroke-width="2.4" marker-end="url(#arr7)"/>
           <rect x="896" y="116" width="164" height="108" rx="14" fill="#0f3329" stroke="#34d399" stroke-width="2.2"/>

@@ -30,18 +30,23 @@ args = parser.parse_known_args()[0]
 
 samples_dir = ensure_samples()
 out_dir = get_output_dir("ch02")
+# OpenCV imread() 결과: (H, W, 3) uint8 BGR 이미지
 img = cv2.imread(str(samples_dir / "reference_clean_part.png"), cv2.IMREAD_COLOR)
 if img is None:
     raise FileNotFoundError("reference_clean_part.png 로드 실패")
 
 # %%
 h, w = img.shape[:2]
+# getAffineTransform()은 반드시 float32 dtype의 (3, 2) 좌표 배열 2개를 요구합니다.
 src_pts = np.float32([[110, 90], [530, 90], [110, 390]])
 dst_pts = np.float32([[140, 110], [540, 65], [95, 385]])
 
+# 3쌍의 대응점으로 자유도 6인 2x3 아핀 변환 행렬을 계산합니다.
 mat = cv2.getAffineTransform(src_pts, dst_pts)
+# 출력 캔버스 크기는 (width, height) 순서이며, 범위를 벗어난 영역은 BGR 회색으로 채웁니다.
 warped = cv2.warpAffine(img, mat, (w, h), borderValue=(36, 40, 48))
 
+# 변환 전후 기준 3점을 각각 노란색/초록색 원으로 표시해 대응 관계를 시각화합니다.
 vis_src = img.copy()
 vis_dst = warped.copy()
 for pt in src_pts:

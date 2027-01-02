@@ -36,20 +36,27 @@ _, mask = cv2.threshold(gray, 80, 255, cv2.THRESH_BINARY)
 contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 if not contours:
     raise RuntimeError("검출된 윤곽선이 없습니다.")
+# 면적이 가장 큰 윤곽선을 계기판 본체로 선택합니다.
 target = max(contours, key=cv2.contourArea)
 
 # %%
+# AABB(축 정렬 박스): 항상 수평/수직이라 기울어진 객체에서 여백(배경)이 크게 포함됩니다.
 x, y, w, h = cv2.boundingRect(target)
 aabb_area = float(w * h)
+# OBB(최소 면적 회전 박스): ((cx, cy), (w, h), angle) 튜플을 반환합니다.
 rot_rect = cv2.minAreaRect(target)
 rot_w, rot_h = rot_rect[1]
 obb_area = float(rot_w * rot_h)
 cnt_area = float(cv2.contourArea(target))
+# drawContours()로 그리기 위해 회전 박스의 4개 꼭짓점을 int32 좌표로 변환합니다.
 box_pts = np.int32(cv2.boxPoints(rot_rect))
 
 print(f"[L1_05] contour_area={cnt_area:.1f}")
 print(f"  boundingRect: ({x},{y},{w},{h}), area={aabb_area:.1f}, fill={cnt_area / aabb_area:.3f}")
-print(f"  minAreaRect : angle={rot_rect[2]:.2f} deg, area={obb_area:.1f}, fill={cnt_area / obb_area:.3f}")
+print(
+    f"  minAreaRect : angle={rot_rect[2]:.2f} deg, "
+    f"area={obb_area:.1f}, fill={cnt_area / obb_area:.3f}"
+)
 
 # %%
 vis_aabb = img.copy()

@@ -2,12 +2,12 @@
 
 # Chapter 07 · L1_intro: 딥러닝 전처리 기초 실습
 
-Jupytext `# %%` 셀 기반으로 작성된 5개의 기초 실습을 통해 텐서 정규화, YOLO Letterbox 패딩 및 역변환, Albumentations 2.x 기본 증강, COCO↔YOLO 박스 변환, 라벨 오버레이 시각화를 익힙니다.
+Jupytext `# %%` 셀 기반으로 작성된 5개의 기초 실습을 통해 텐서 정규화, YOLO Letterbox 패딩 및 역변환, AlbumentationsX(`pip install albumentationsx`, `import albumentations as A`) 기본 증강, COCO↔YOLO 박스 변환, 라벨 오버레이 시각화를 익힙니다.
 
 ```mermaid
 flowchart LR
     A["L1_01 HWC->CHW"] --> B["L1_02 Letterbox"]
-    B --> C["L1_03 Albumentations 2.x"]
+    B --> C["L1_03 AlbumentationsX"]
     C --> D["L1_04 COCO<->YOLO"]
     D --> E["L1_05 오버레이 시각화"]
 ```

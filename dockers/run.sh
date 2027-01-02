@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # ============================================================
-# Unified Part Docker Compose Runner (part2_dl / part3_llm)
+# Unified Part 2 Docker Compose Runner (part2_dl)
 # 사용법:
-#   ./run.sh --profile app up -d --build   # 파트 첫 저장소에서 최초 1회 설치
-#   ./run.sh clone <repo_name_or_url> [br] # 두 번째 저장소부터 /apps 내 git clone
-#   ./run.sh test [repo_name]              # 컨테이너 내 pytest -v 실행
-#   ./run.sh shell [repo_name]             # 컨테이너 /apps (또는 저장소) bash 진입
-#   ./run.sh down                          # 컨테이너 중지
+#   ./run.sh --profile app up -d --build        # 파트 첫 저장소에서 최초 1회 설치
+#   ./run.sh clone <repo_name_or_url> [branch]  # 두 번째 저장소부터 /apps 내 git clone
+#   ./run.sh label-studio [start|stop|status|logs] # 컨테이너 내 Label Studio 제어
+#   ./run.sh test [repo_name]                   # 컨테이너 내 pytest -v 실행
+#   ./run.sh shell [repo_name]                  # 컨테이너 /apps (또는 저장소) bash 진입
+#   ./run.sh down                               # 컨테이너 중지
 # ============================================================
 set -euo pipefail
 
@@ -23,9 +24,10 @@ set -a
 source ".env.docker"
 set +a
 
-PROJECT_NAME="${PROJECT_NAME:-part_lab}"
+PROJECT_NAME="${PROJECT_NAME:-part2_dl}"
 INIT_REPO_NAME="${INIT_REPO_NAME:-}"
 APP_CONTAINER="${PROJECT_NAME}_app"
+LS_PORT="${LABEL_STUDIO_PORT:-8080}"
 
 if docker compose version >/dev/null 2>&1; then
   COMPOSE_CMD=(docker compose)
@@ -62,8 +64,36 @@ case "$cmd" in
       fi
       if [ -f '/apps/${repo_name}/requirements.txt' ]; then
         pip install --no-cache-dir -r '/apps/${repo_name}/requirements.txt'
+        pip uninstall -y albumentations opencv-python-headless || true
+        pip install --no-cache-dir 'opencv-python>=5.1.0.95' 'albumentationsx>=2.7.0'
       fi
     "
+    ;;
+  label-studio)
+    action="${2:-status}"
+    case "$action" in
+      start)
+        docker exec "$APP_CONTAINER" bash -lc "
+          export BASE_DATA_DIR=\${BASE_DATA_DIR:-/apps/.label-studio}
+          mkdir -p "\$BASE_DATA_DIR"
+          if pgrep -f 'label-studio' >/dev/null 2>&1; then
+            echo 'Label Studio가 이미 실행 중입니다 (http://localhost:${LS_PORT})'
+          else
+            nohup /usr/local/bin/label-studio start --host 0.0.0.0 --port ${LS_PORT} --no-browser >"\$BASE_DATA_DIR/label-studio.log" 2>&1 &
+            echo 'Label Studio 시작됨 -> http://localhost:${LS_PORT}'
+          fi
+        "
+        ;;
+      stop)
+        docker exec "$APP_CONTAINER" bash -lc "pkill -f 'label-studio' || true; echo 'Label Studio 중지됨'"
+        ;;
+      logs)
+        exec docker exec "$APP_CONTAINER" bash -lc "tail -n 60 /apps/.label-studio/label-studio.log"
+        ;;
+      status|*)
+        docker exec "$APP_CONTAINER" bash -lc "pgrep -af 'label-studio' || echo 'Label Studio가 중지되어 있습니다.'"
+        ;;
+    esac
     ;;
   shell)
     repo_name="${2:-}"

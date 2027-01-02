@@ -23,6 +23,7 @@ from shared.config import ANNOTATIONS_DIR, BATCH_PARTS_DIR, ensure_samples, get_
 from shared.grid_utils import draw_korean_text, make_side_by_side
 from shared.viewer import show_image
 
+# 클래스 ID별 색상 (OpenCV 표준 BGR 튜플)
 CLASS_COLORS_BGR = {
     1: (60, 60, 235),   # red_cap
     2: (60, 200, 75),   # green_cap
@@ -50,6 +51,7 @@ if bgr is None:
     raise FileNotFoundError(f"이미지를 읽을 수 없습니다: {img_path}")
 
 # %%
+# 반투명 채움 마스크용 레이어와 최종 출력 캔버스를 분리해 원본 오염을 막습니다.
 mask_layer = bgr.copy()
 viz = bgr.copy()
 
@@ -57,8 +59,10 @@ for ann in anns:
     cid = ann["category_id"]
     color = CLASS_COLORS_BGR.get(cid, (220, 220, 220))
     x, y, w, h = (int(round(v)) for v in ann["bbox"])
+    # thickness=-1: 사각형 내부를 채워 반투명 마스크 영역을 만듭니다.
     cv2.rectangle(mask_layer, (x, y), (x + w, y + h), color, -1)
 
+# addWeighted: alpha * mask_layer + (1 - alpha) * viz 합성
 viz = cv2.addWeighted(mask_layer, float(args.alpha), viz, 1.0 - float(args.alpha), 0.0)
 
 for ann in anns:
@@ -67,7 +71,13 @@ for ann in anns:
     label = f"{cat_names.get(cid, str(cid))} ({int(ann['bbox'][2])}x{int(ann['bbox'][3])})"
     x, y, w, h = (int(round(v)) for v in ann["bbox"])
     cv2.rectangle(viz, (x, y), (x + w, y + h), color, 2)
-    viz = draw_korean_text(viz, label, pos=(max(2, x), max(2, y - 24)), font_size=14, bg_bgr=color)
+    viz = draw_korean_text(
+        viz,
+        label,
+        pos=(max(2, x), max(2, y - 24)),
+        font_size=14,
+        bg_bgr=color,
+    )
 
 # %%
 panel = make_side_by_side(

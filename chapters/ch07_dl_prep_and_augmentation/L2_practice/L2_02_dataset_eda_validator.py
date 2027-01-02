@@ -33,8 +33,11 @@ def main() -> None:
     cat_names = {c["id"]: c["name"] for c in coco["categories"]}
     img_map = {im["id"]: im for im in coco["images"]}
 
+    # 1) COCO 어노테이션 누락 이미지 및 YOLO 대응 .txt 라벨 파일 누락 점검
     annotated_img_ids = {a["image_id"] for a in coco["annotations"]}
-    missing_coco_labels = [im["file_name"] for im in coco["images"] if im["id"] not in annotated_img_ids]
+    missing_coco_labels = [
+        im["file_name"] for im in coco["images"] if im["id"] not in annotated_img_ids
+    ]
     missing_yolo_files = []
     for im in coco["images"]:
         stem = Path(im["file_name"]).stem
@@ -45,6 +48,7 @@ def main() -> None:
     oob_boxes = []
     class_counts: Counter[str] = Counter()
 
+    # 2) 모든 COCO 박스([x, y, w, h] 픽셀 절대 좌표)의 초소형/경계 이탈(OOB) 검사
     for ann in coco["annotations"]:
         im = img_map[ann["image_id"]]
         iw, ih = float(im["width"]), float(im["height"])
@@ -72,12 +76,14 @@ def main() -> None:
                 }
             )
 
+    # 3) 클래스 불균형 비율(최다 클래스 수 / 최소 클래스 수) 및 누락 이미지 파일 점검
     counts = list(class_counts.values())
     imbalance_ratio = round(max(counts) / max(1, min(counts)), 2) if counts else 0.0
     missing_images = [
         im["file_name"] for im in coco["images"] if not (BATCH_PARTS_DIR / im["file_name"]).exists()
     ]
 
+    # 리포트 JSON: 누락/초소형/범위이탈/클래스 분포·불균형 요약 지표
     report = {
         "coco_json": str(coco_path),
         "yolo_dir": str(yolo_dir),

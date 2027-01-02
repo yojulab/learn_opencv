@@ -32,9 +32,11 @@ def detect_defects_absdiff(
     min_area: float = 120.0,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[dict[str, Any]]]:
     """두 정렬된 영상의 차영상으로 결함 영역과 박스 목록을 추출합니다."""
+    # 미세 정렬 오차나 센서 노이즈로 인한 오탐을 줄이기 위해 가우시안 블러 후 비교합니다.
     ref_gray = cv2.GaussianBlur(cv2.cvtColor(ref_bgr, cv2.COLOR_BGR2GRAY), (5, 5), 0)
     test_gray = cv2.GaussianBlur(cv2.cvtColor(test_bgr, cv2.COLOR_BGR2GRAY), (5, 5), 0)
 
+    # uint8 단순 뺄셈(음수 래핑) 대신 항상 |ref - test| 절댓값을 반환하는 absdiff 사용
     diff = cv2.absdiff(ref_gray, test_gray)
     _, mask = cv2.threshold(diff, diff_thresh, 255, cv2.THRESH_BINARY)
 
@@ -90,8 +92,9 @@ def main() -> None:
         diff_thresh=args.diff_thresh,
         min_area=args.min_area,
     )
-    diff_heat = cv2.applyColorMap(np.clip(diff.astype(np.float32) * 2.5, 0, 255).astype(np.uint8),
-                                  cv2.COLORMAP_INFERNO)
+    # 작은 밝기 차이도 잘 보이도록 2.5배 증폭 후 INFERNO 컬러맵으로 히트맵화합니다.
+    diff_scaled = np.clip(diff.astype(np.float32) * 2.5, 0, 255).astype(np.uint8)
+    diff_heat = cv2.applyColorMap(diff_scaled, cv2.COLORMAP_INFERNO)
 
     grid = make_grid_2x2(
         [ref_img, test_img, diff_heat, overlay],
@@ -109,6 +112,7 @@ def main() -> None:
         save_path=out_dir / "l2_02_defect_grid.png",
         view_mode=args.view_mode,
     )
+    # JSON 리포트: 최종 판정(NG/OK), 결함 건수, 총 결함 면적(px), 개별 결함 박스 목록
     report = {
         "reference": "reference_clean_part.png",
         "target": "defective_part.png",

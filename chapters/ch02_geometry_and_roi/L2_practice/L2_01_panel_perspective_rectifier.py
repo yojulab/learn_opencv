@@ -25,6 +25,7 @@ from shared.viewer import show_image
 
 
 def compute_target_size(pts: np.ndarray) -> tuple[int, int]:
+    """TL, TR, BR, BL 4개 꼭짓점의 상/하단 폭과 좌/우측 높이 최댓값으로 출력 크기를 구합니다."""
     tl, tr, br, bl = pts
     width_top = float(np.linalg.norm(tr - tl))
     width_bot = float(np.linalg.norm(br - bl))
@@ -45,10 +46,12 @@ def main() -> None:
     if img is None:
         raise FileNotFoundError(f"이미지를 읽지 못했습니다: {meta['image']}")
 
+    # OpenCV 투시 변환 함수는 float32 dtype의 (4, 2) 좌표 배열을 요구합니다.
     src_pts = np.float32(meta["corners_tl_tr_br_bl"])
     out_w, out_h = compute_target_size(src_pts)
     dst_pts = np.float32([[0, 0], [out_w - 1, 0], [out_w - 1, out_h - 1], [0, out_h - 1]])
 
+    # 3x3 호모그래피 행렬 계산 및 정면 평면 복원
     h_mat = cv2.getPerspectiveTransform(src_pts, dst_pts)
     rectified = cv2.warpPerspective(img, h_mat, (out_w, out_h))
 
@@ -58,6 +61,7 @@ def main() -> None:
     for pt in src_pts:
         cv2.circle(vis_src, (int(pt[0]), int(pt[1])), 6, (50, 70, 255), -1)
 
+    # 정면 보정 단품 PNG와 좌우 비교 패널 PNG를 모두 저장합니다.
     rect_path = out_dir / "L2_01_rectified_panel.png"
     cv2.imwrite(str(rect_path), rectified)
 
@@ -74,6 +78,7 @@ def main() -> None:
         view_mode=args.view_mode,
     )
 
+    # JSON 리포트: 원본 파일명, 계산된 출력 해상도, 입력 꼭짓점, 3x3 호모그래피 행렬
     report = {
         "source_image": meta["image"],
         "output_size": {"width": out_w, "height": out_h},

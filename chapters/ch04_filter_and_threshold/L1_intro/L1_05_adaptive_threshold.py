@@ -27,7 +27,12 @@ parser.add_argument("--block-size", type=int, default=25, help="국소 윈도우
 parser.add_argument("--c", type=int, default=5, help="국소 평균에서 빼는 상수 C")
 parser.add_argument("--view-mode", choices=["auto", "head", "headless"], default=None)
 args = parser.parse_known_args()[0]
-block_size = args.block_size if args.block_size % 2 == 1 and args.block_size >= 3 else args.block_size + 1
+# adaptiveThreshold의 blockSize는 반드시 3 이상의 홀수여야 합니다.
+block_size = (
+    args.block_size
+    if args.block_size % 2 == 1 and args.block_size >= 3
+    else args.block_size + 1
+)
 
 # %%
 samples_dir = ensure_samples()
@@ -37,6 +42,7 @@ if img is None:
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 denoised = cv2.GaussianBlur(gray, (5, 5), 0)
 
+# 전역 Otsu(비교 기준) vs 국소 평균(MEAN_C) vs 가우시안 가중 평균(GAUSSIAN_C)
 otsu_t, bin_otsu = cv2.threshold(denoised, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
 bin_mean = cv2.adaptiveThreshold(
     denoised, 255, cv2.ADAPTIVE_THRESH_MEAN_C, cv2.THRESH_BINARY, block_size, args.c

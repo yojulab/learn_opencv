@@ -32,11 +32,14 @@ samples_dir = ensure_samples()
 img = cv2.imread(str(samples_dir / "lowlight_backlit_part.png"))
 if img is None:
     raise FileNotFoundError("lowlight_backlit_part.png 로드 실패")
+# 이진화(cv2.threshold)는 단일 채널 (H, W) uint8 그레이스케일에서 수행합니다.
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+# Otsu는 히스토그램 쌍봉 분산을 이용하므로 가우시안 블러로 잡음을 줄여주면 안정적입니다.
 blurred = cv2.GaussianBlur(gray, (5, 5), 0)
 
 _, bin_low = cv2.threshold(gray, 80, 255, cv2.THRESH_BINARY)
 _, bin_fixed = cv2.threshold(gray, args.thresh, 255, cv2.THRESH_BINARY)
+# THRESH_OTSU 사용 시 thresh 인자(0)는 무시되고 자동 계산된 최적 임계값(otsu_t)이 반환됩니다.
 otsu_t, bin_otsu = cv2.threshold(blurred, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
 
 # %%

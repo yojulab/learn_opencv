@@ -14,6 +14,7 @@ from pathlib import Path
 import cv2
 import matplotlib
 
+# 비대화형(Agg) 백엔드로 설정해 서버/Docker에서도 차트 PNG를 안전하게 저장합니다.
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -28,8 +29,12 @@ from shared.grid_utils import make_side_by_side
 from shared.viewer import show_image
 
 
-def enhance_lab_clahe(img_bgr: np.ndarray, clip_limit: float = 2.5, tile_size: int = 8) -> np.ndarray:
-    """LAB L 채널에만 CLAHE를 적용해 색조를 유지하면서 국소 명암비를 개선합니다."""
+def enhance_lab_clahe(
+    img_bgr: np.ndarray,
+    clip_limit: float = 2.5,
+    tile_size: int = 8,
+) -> np.ndarray:
+    """LAB L 채널에만 CLAHE를 적용해 색조(A, B)를 유지하면서 국소 명암비를 개선합니다."""
     lab = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2LAB)
     l_ch, a_ch, b_ch = cv2.split(lab)
     clahe = cv2.createCLAHE(clipLimit=clip_limit, tileGridSize=(tile_size, tile_size))
@@ -39,7 +44,7 @@ def enhance_lab_clahe(img_bgr: np.ndarray, clip_limit: float = 2.5, tile_size: i
 
 
 def brightness_stats(img_bgr: np.ndarray) -> dict[str, float]:
-    """그레이스케일 기준 밝기 및 대비 통계를 계산합니다."""
+    """그레이스케일 기준 밝기 평균·표준편차(대비) 및 하위/상위 5% 분위수를 계산합니다."""
     gray = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2GRAY)
     return {
         "mean": round(float(gray.mean()), 2),
@@ -49,8 +54,12 @@ def brightness_stats(img_bgr: np.ndarray) -> dict[str, float]:
     }
 
 
-def save_l_histogram_comparison(before_bgr: np.ndarray, after_bgr: np.ndarray, out_path: Path) -> None:
-    """보정 전/후 LAB L 채널 히스토그램 비교 차트를 저장합니다."""
+def save_l_histogram_comparison(
+    before_bgr: np.ndarray,
+    after_bgr: np.ndarray,
+    out_path: Path,
+) -> None:
+    """보정 전/후 LAB L 채널(0번 인덱스) 히스토그램 비교 차트를 저장합니다."""
     l_before = cv2.cvtColor(before_bgr, cv2.COLOR_BGR2LAB)[:, :, 0]
     l_after = cv2.cvtColor(after_bgr, cv2.COLOR_BGR2LAB)[:, :, 0]
     h_before = cv2.calcHist([l_before], [0], None, [256], [0, 256]).ravel()
@@ -109,6 +118,7 @@ def main() -> None:
     hist_path = out_dir / "l2_01_l_histogram.png"
     save_l_histogram_comparison(img, enhanced, hist_path)
 
+    # JSON 지표: 보정 전/후 밝기 통계(mean, std, p05, p95)와 산출물 경로
     metrics = {
         "input": str(in_path),
         "clip_limit": args.clip_limit,

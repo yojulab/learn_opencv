@@ -34,8 +34,10 @@ img = cv2.imread(str(samples_dir / "lowlight_backlit_part.png"))
 if img is None:
     raise FileNotFoundError("lowlight_backlit_part.png 로드 실패")
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+# Canny는 노이즈에 민감하므로 사전 가우시안 블러로 거짓 에지를 억제합니다.
 blurred = cv2.GaussianBlur(gray, (bk, bk), 0)
 
+# 히스테리시스 임계값(threshold1=약한 경계, threshold2=강한 경계) 3단계 비교
 pairs = [(30, 90), (60, 150), (100, 220)]
 edges_list = [cv2.Canny(blurred, t1, t2) for t1, t2 in pairs]
 

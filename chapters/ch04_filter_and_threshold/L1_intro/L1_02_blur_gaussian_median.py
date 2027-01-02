@@ -25,6 +25,7 @@ parser = argparse.ArgumentParser(description="Box, Gaussian, Median 블러 비�
 parser.add_argument("--ksize", type=int, default=5, help="홀수 커널 크기")
 parser.add_argument("--view-mode", choices=["auto", "head", "headless"], default=None)
 args = parser.parse_known_args()[0]
+# Gaussian/Median 커널은 중심 픽셀이 명확해야 하므로 짝수 입력 시 홀수로 보정합니다.
 ksize = args.ksize if args.ksize % 2 == 1 else args.ksize + 1
 
 # %%
@@ -34,6 +35,9 @@ noisy = cv2.imread(str(samples_dir / "noisy_part.png"))
 if clean is None or noisy is None:
     raise FileNotFoundError("필수 샘플 이미지를 불러오지 못했습니다.")
 
+# - Box(blur): 동일 가중치 평균 (빠르지만 엣지 흐림)
+# - GaussianBlur(sigmaX=0): 커널 크기에서 표준편차를 자동 계산해 부드럽게 평균
+# - medianBlur: 중앙값 사용으로 소금-후추(임펄스) 노이즈 제거에 탁월
 box_img = cv2.blur(noisy, (ksize, ksize))
 gauss_img = cv2.GaussianBlur(noisy, (ksize, ksize), 0)
 median_img = cv2.medianBlur(noisy, ksize)

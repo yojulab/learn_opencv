@@ -42,7 +42,7 @@ def main() -> None:
 
     h_img, w_img = img.shape[:2]
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
-    # 채도(S) + Canny 결합으로 컬러 마커와 중앙 부품 윤곽을 함께 포착
+    # HSV 채도(S) 마스크 + Canny 에지 결합으로 컬러 마커와 무채색 부품 윤곽을 함께 포착합니다.
     sat = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)[:, :, 1]
     edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 0), 40, 120)
     combined = cv2.bitwise_or(cv2.threshold(sat, 80, 255, cv2.THRESH_BINARY)[1], edges)
@@ -57,12 +57,14 @@ def main() -> None:
     overlay = img.copy()
     records: list[dict[str, Any]] = []
     idx = 0
+    # 상->하, 좌->우 순서로 정렬해 ROI 번호가 매 실행마다 일관되도록 합니다.
     for cnt in sorted(contours, key=lambda c: (cv2.boundingRect(c)[1], cv2.boundingRect(c)[0])):
         area = float(cv2.contourArea(cnt))
         if not (args.min_area <= area <= args.max_area):
             continue
         idx += 1
         x, y, w, h = cv2.boundingRect(cnt)
+        # 패딩 적용 시 이미지 경계(0~w_img, 0~h_img)를 벗어나지 않도록 클램핑합니다.
         x0 = max(0, x - args.pad)
         y0 = max(0, y - args.pad)
         x1 = min(w_img, x + w + args.pad)
@@ -71,9 +73,18 @@ def main() -> None:
         crop_path = roi_dir / f"roi_{idx:02d}.png"
         cv2.imwrite(str(crop_path), crop)
 
+        # 이미지 모멘트(m10/m00, m01/m00)로 윤곽선 무게중심 좌표를 계산합니다.
         moments = cv2.moments(cnt)
-        cx = round(moments["m10"] / moments["m00"], 1) if moments["m00"] > 0 else round(x + w / 2, 1)
-        cy = round(moments["m01"] / moments["m00"], 1) if moments["m00"] > 0 else round(y + h / 2, 1)
+        cx = (
+            round(moments["m10"] / moments["m00"], 1)
+            if moments["m00"] > 0
+            else round(x + w / 2, 1)
+        )
+        cy = (
+            round(moments["m01"] / moments["m00"], 1)
+            if moments["m00"] > 0
+            else round(y + h / 2, 1)
+        )
         records.append(
             {
                 "id": idx,
@@ -98,6 +109,7 @@ def main() -> None:
         save_path=out_dir / "l2_01_roi_overview.png",
         view_mode=args.view_mode,
     )
+    # JSON 요약: 검출 ROI 개수, 전체 오버뷰 경로, ROI별 박스·면적·무게중심·크롭 경로
     payload = {
         "input": "reference_clean_part.png",
         "roi_count": len(records),

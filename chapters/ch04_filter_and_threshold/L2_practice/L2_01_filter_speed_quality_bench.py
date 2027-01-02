@@ -35,6 +35,7 @@ def benchmark_filter(
     repeats: int,
 ) -> tuple[dict[str, Any], np.ndarray]:
     """단일 필터의 평균 실행 시간(ms)과 PSNR(dB)을 측정합니다."""
+    # 첫 호출의 초기화·캐시 워밍업 지연을 배제하기 위해 1회 미리 실행합니다.
     _ = fn(noisy)  # warm-up
     t0 = time.perf_counter()
     out = noisy
@@ -58,7 +59,9 @@ def to_markdown_table(rows: list[dict[str, Any]]) -> str:
         "| :--- | :---: | :---: | :---: |",
     ]
     for r in rows:
-        lines.append(f"| {r['filter']} | {r['ksize']} | {r['psnr_db']:.2f} | {r['latency_ms']:.3f} |")
+        lines.append(
+            f"| {r['filter']} | {r['ksize']} | {r['psnr_db']:.2f} | {r['latency_ms']:.3f} |"
+        )
     return "\n".join(lines) + "\n"
 
 
@@ -82,6 +85,7 @@ def main() -> None:
     preview: dict[str, np.ndarray] = {}
 
     for k in (3, 5, 7):
+        # 람다 기본 인자(kk=k)로 루프 변수 늦은 바인딩(late binding) 버그를 방지합니다.
         specs: list[tuple[str, Callable[[np.ndarray], np.ndarray]]] = [
             ("Box", lambda im, kk=k: cv2.blur(im, (kk, kk))),
             ("Gaussian", lambda im, kk=k: cv2.GaussianBlur(im, (kk, kk), 0)),
@@ -98,7 +102,11 @@ def main() -> None:
     out_dir = get_output_dir("ch04")
     md_path = out_dir / "l2_01_filter_bench.md"
     json_path = out_dir / "l2_01_filter_bench.json"
-    md_path.write_text(f"# 필터 벤치마크 (원본 Noisy PSNR={base_psnr} dB)\n\n{md}", encoding="utf-8")
+    md_path.write_text(
+        f"# 필터 벤치마크 (원본 Noisy PSNR={base_psnr} dB)\n\n{md}",
+        encoding="utf-8",
+    )
+    # JSON 요약 지표: 기준 노이즈 PSNR, 반복 횟수, 필터/커널별 품질·속도 측정 결과
     payload = {"baseline_noisy_psnr_db": base_psnr, "repeats": args.repeats, "results": rows}
     json_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 

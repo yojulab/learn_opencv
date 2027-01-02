@@ -69,7 +69,7 @@
       const cards = [
         ['1. 이미지 전처리 기초', 'learn_cv_preprocessing', 'VOC/COCO/YOLO 포맷 상호 변환과 대규모 데이터셋 EDA, 증강 파이프라인을 집중 정리합니다.'],
         ['2. 딥러닝 기초 & CNN 원리', 'learn_dl_cnn_core', '퍼셉트론·역전파에서 PyTorch CNN 학습, Grad-CAM XAI, MLflow 실험 추적까지 연결합니다.'],
-        ['3. 전이학습·객체탐지 & 실시간 트래킹', 'learn_detection_tracking', 'Ch.07에서 준비한 Letterbox/Albumentations 데이터셋으로 YOLO 탐지와 실시간 추적을 구현합니다.'],
+        ['3. 전이학습·객체탐지 & 실시간 트래킹', 'learn_detection_tracking', 'Ch.07에서 준비한 Letterbox/AlbumentationsX 데이터셋으로 YOLO 탐지와 실시간 추적을 구현합니다.'],
         ['4. 딥러닝 최적화·경량화 & MLOps 서빙', 'learn_optimization_mlops', 'Ch.06 MJPEG 스트림 경험을 확장해 양자화·ONNX/TensorRT·FastAPI/Docker 서빙을 구성합니다.'],
       ];
       cards.forEach(([t, slug, desc], i) => {

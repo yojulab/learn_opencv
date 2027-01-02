@@ -12,6 +12,7 @@ from pathlib import Path
 import cv2
 import matplotlib
 
+# Headless/Docker 환경에서도 파일 저장이 가능하도록 pyplot 임포트 전에 Agg 백엔드를 설정합니다.
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -36,9 +37,11 @@ samples_dir = ensure_samples()
 img = cv2.imread(str(samples_dir / "lowlight_backlit_part.png"))
 if img is None:
     raise FileNotFoundError("lowlight_backlit_part.png 로드 실패")
+# 단일 명암 분포 확인을 위해 BGR(H, W, 3) -> Gray(H, W) 변환
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 
-# 채널별 히스토그램 계산
+# cv2.calcHist([이미지], [채널인덱스], 마스크, [빈 개수], [값 범위]) -> (bins, 1) float32
+# ranges=[0, 256]의 상한 256은 미포함이므로 uint8 0~255 전체가 집계됩니다.
 channel_specs = [("B", 0, "tab:blue"), ("G", 1, "tab:green"), ("R", 2, "tab:red")]
 hists: dict[str, np.ndarray] = {}
 for name, ch_idx, _ in channel_specs:
@@ -53,6 +56,7 @@ for name, hist in hists.items():
 
 # %%
 fig, axes = plt.subplots(1, 2, figsize=(11, 4.2), dpi=130)
+# Matplotlib은 RGB 채널 순서를 사용하므로 bgr_to_rgb() 변환이 필수입니다.
 axes[0].imshow(bgr_to_rgb(img))
 axes[0].set_title("Input: lowlight_backlit_part.png")
 axes[0].axis("off")
@@ -77,5 +81,10 @@ plt.close(fig)
 # %%
 saved_vis = cv2.imread(str(plot_path))
 if saved_vis is not None:
-    show_image("L1_02_histogram_calc_plot", saved_vis, save_path=plot_path, view_mode=args.view_mode)
+    show_image(
+        "L1_02_histogram_calc_plot",
+        saved_vis,
+        save_path=plot_path,
+        view_mode=args.view_mode,
+    )
 print(f"저장 완료: {plot_path}")

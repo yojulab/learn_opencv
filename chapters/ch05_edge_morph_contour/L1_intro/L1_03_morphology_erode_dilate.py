@@ -29,13 +29,19 @@ args = parser.parse_known_args()[0]
 
 # %%
 samples_dir = ensure_samples()
+# 모폴로지 연산용 이진 마스크 생성을 위해 처음부터 IMREAD_GRAYSCALE로 로드합니다.
 noisy = cv2.imread(str(samples_dir / "noisy_part.png"), cv2.IMREAD_GRAYSCALE)
 if noisy is None:
     raise FileNotFoundError("noisy_part.png 로드 실패")
 
 _, binary = cv2.threshold(noisy, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+# MORPH_ELLIPSE: 사각형 커널보다 원형/곡선 부품 윤곽을 자연스럽게 유지합니다.
 kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (args.ksize, args.ksize))
 
+# - Erosion(침식): 전경 경계를 깎아 작은 흰색 잡음 제거
+# - Dilation(팽창): 전경 경계를 확장해 끊어진 영역 연결
+# - Opening(침식->팽창): 원래 크기를 유지하며 외부 점 노이즈 제거
+# - Closing(팽창->침식): 원래 크기를 유지하며 내부 검은 구멍 메움
 eroded = cv2.erode(binary, kernel, iterations=1)
 dilated = cv2.dilate(binary, kernel, iterations=1)
 opened = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)

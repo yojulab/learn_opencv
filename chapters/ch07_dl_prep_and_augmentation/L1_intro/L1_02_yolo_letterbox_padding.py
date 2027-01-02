@@ -31,7 +31,7 @@ def letterbox_image(
     new_shape: tuple[int, int] | int = (640, 640),
     color: tuple[int, int, int] = (114, 114, 114),
 ) -> tuple[np.ndarray, float, tuple[float, float]]:
-    """종횡비를 유지하여 리사이즈한 뒤 중앙 패딩을 추가합니다.
+    """종횡비를 유지하여 리사이즈한 뒤 중앙 회색 여백(114) 패딩을 추가합니다.
 
     Returns:
         (letterboxed_img, ratio, (dw, dh))
@@ -43,6 +43,7 @@ def letterbox_image(
         new_shape = (new_shape, new_shape)
     target_h, target_w = int(new_shape[0]), int(new_shape[1])
 
+    # 가로/세로 축소 비율 중 작은 값을 선택해 이미지가 잘리지 않도록 비율을 유지합니다.
     ratio = min(target_h / shape[0], target_w / shape[1])
     new_unpad = (int(round(shape[1] * ratio)), int(round(shape[0] * ratio)))  # (w, h)
     dw = (target_w - new_unpad[0]) / 2.0
@@ -53,6 +54,7 @@ def letterbox_image(
     else:
         resized = img.copy()
 
+    # -0.1 / +0.1 반올림 보정으로 홀수 여백에서도 정확한 target_h/target_w 합을 맞춥니다.
     top, bottom = int(round(dh - 0.1)), int(round(dh + 0.1))
     left, right = int(round(dw - 0.1)), int(round(dw + 0.1))
     padded = cv2.copyMakeBorder(
@@ -82,8 +84,10 @@ def invert_letterbox_boxes(
     dw, dh = float(pad[0]), float(pad[1])
     orig_h, orig_w = int(orig_hw[0]), int(orig_hw[1])
 
+    # 패딩(dw, dh)을 먼저 빼고 축소 비율(ratio)로 나눠 원본 좌표로 되돌립니다.
     boxes[:, [0, 2]] = (boxes[:, [0, 2]] - dw) / ratio
     boxes[:, [1, 3]] = (boxes[:, [1, 3]] - dh) / ratio
+    # 부동소수점 오차로 경계를 살짝 넘은 좌표를 [0, orig_w]/[0, orig_h] 안으로 클리핑합니다.
     boxes[:, [0, 2]] = np.clip(boxes[:, [0, 2]], 0.0, float(orig_w))
     boxes[:, [1, 3]] = np.clip(boxes[:, [1, 3]], 0.0, float(orig_h))
     return boxes
@@ -107,7 +111,7 @@ if __name__ == "__main__":
 
     lb_img, ratio, (dw, dh) = letterbox_image(orig, new_shape=(args.target, args.target))
 
-    # 샘플 박스(원본 -> Letterbox -> 원본 역변환) 검증
+    # 샘플 박스(원본 -> Letterbox -> 원본 역변환) 왕복 오차 검증
     orig_boxes = np.array([[156, 136, 224, 204], [411, 136, 479, 204]], dtype=np.float32)
     lb_boxes = orig_boxes.copy()
     lb_boxes[:, [0, 2]] = lb_boxes[:, [0, 2]] * ratio + dw

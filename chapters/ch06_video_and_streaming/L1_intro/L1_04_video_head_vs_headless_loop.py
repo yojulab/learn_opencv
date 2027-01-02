@@ -37,6 +37,7 @@ samples_dir = ensure_samples()
 src_path = Path(args.source) if args.source else samples_dir / "conveyor_3s.mp4"
 out_dir = get_output_dir("ch06")
 out_video = out_dir / "L1_04_processed_loop.mp4"
+# resolve_view_mode(): X11 서버 응답까지 확인해 실제 실행 가능한 모드를 반환합니다.
 effective_mode = resolve_view_mode(args.view_mode)
 
 print(f"[L1-04] 실행 모드: {effective_mode} (요청={args.view_mode or 'auto'})")
@@ -62,17 +63,24 @@ with open_video_capture(src_path) as cap:
             last_frame = annotated
             processed += 1
 
-            if processed == 1 or processed % max(1, args.log_every) == 0 or processed == total_target:
+            # 주기적 진행률 로그 (Headless/CI 환경에서 처리 상태 모니터링용)
+            if (
+                processed == 1
+                or processed % max(1, args.log_every) == 0
+                or processed == total_target
+            ):
                 pct = (processed / total_target) * 100.0
                 print(f"[L1-04] 진행률: {processed}/{total_target} ({pct:.1f}%)")
 
             if effective_mode == "head":
                 try:
                     cv2.imshow("L1_04_video_loop", annotated)
+                    # & 0xFF로 64비트 OS 키코드 상위 비트를 제거하고 'q' 입력 시 종료합니다.
                     if (cv2.waitKey(15) & 0xFF) == ord("q"):
                         print("[L1-04] 사용자 'q' 입력으로 조기 종료")
                         break
                 except cv2.error:
+                    # 실행 중 HighGUI 오류가 나면 headless 모드로 안전 전환합니다.
                     effective_mode = "headless"
 
 if effective_mode == "head":

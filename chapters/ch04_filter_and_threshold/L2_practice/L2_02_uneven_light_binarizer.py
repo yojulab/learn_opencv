@@ -34,6 +34,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    # adaptiveThreshold() 요구사항: block_size는 3 이상의 홀수
     block_size = (
         args.block_size
         if args.block_size % 2 == 1 and args.block_size >= 3
@@ -46,6 +47,7 @@ def main() -> None:
         raise FileNotFoundError("lowlight_backlit_part.png 로드 실패")
 
     gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    # 경계선은 보존하면서 표면 노이즈만 억제하기 위해 Bilateral 필터를 먼저 적용합니다.
     denoised = cv2.bilateralFilter(gray, d=7, sigmaColor=45, sigmaSpace=45)
     otsu_t, otsu_bin = cv2.threshold(denoised, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
     adapt_bin = cv2.adaptiveThreshold(
@@ -56,7 +58,7 @@ def main() -> None:
         block_size,
         args.c,
     )
-    # 미세 점 노이즈 제거용 3x3 Open 후처리
+    # 미세 점 노이즈 제거용 3x3 Open(침식 -> 팽창) 후처리
     kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
     clean_bin = cv2.morphologyEx(adapt_bin, cv2.MORPH_OPEN, kernel)
 
@@ -76,6 +78,7 @@ def main() -> None:
         save_path=out_dir / "l2_02_uneven_light_grid.png",
         view_mode=args.view_mode,
     )
+    # 통계 JSON: Otsu 자동 임계값과 두 이진화 방식의 전경(흰색 픽셀) 비율(%)
     stats = {
         "input": "lowlight_backlit_part.png",
         "block_size": block_size,

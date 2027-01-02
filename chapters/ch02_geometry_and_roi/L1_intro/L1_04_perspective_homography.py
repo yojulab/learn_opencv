@@ -32,21 +32,27 @@ args = parser.parse_known_args()[0]
 samples_dir = ensure_samples()
 out_dir = get_output_dir("ch02")
 
+# OpenCV imread() 결과: (H, W, 3) uint8 BGR 이미지
 img = cv2.imread(str(samples_dir / "tilted_panel.png"), cv2.IMREAD_COLOR)
 if img is None:
     raise FileNotFoundError("tilted_panel.png 로드 실패")
 
+# JSON에 저장된 기울어진 계기판의 4개 꼭짓점(TL, TR, BR, BL)을 float32로 로드합니다.
 meta = json.loads((samples_dir / "panel_corners.json").read_text(encoding="utf-8"))
 src_pts = np.float32(meta["corners_tl_tr_br_bl"])
 
 # %%
+# 복원할 정면 직사각형 크기 (width=380, height=260) 및 동일 순서(TL->TR->BR->BL)의 목표 좌표
 out_w, out_h = 380, 260
 dst_pts = np.float32([[0, 0], [out_w - 1, 0], [out_w - 1, out_h - 1], [0, out_h - 1]])
 
+# 4쌍 대응점으로 자유도 8인 3x3 호모그래피(투시 변환) 행렬을 계산합니다.
 homography = cv2.getPerspectiveTransform(src_pts, dst_pts)
+# 원근 왜곡을 제거해 정면 뷰 (out_h, out_w, 3) uint8 BGR 이미지를 생성합니다.
 rectified = cv2.warpPerspective(img, homography, (out_w, out_h))
 
 vis_src = img.copy()
+# cv2.polylines()는 (N, 1, 2) shape의 int32 꼭짓점 배열을 기대합니다.
 poly = src_pts.astype(np.int32).reshape((-1, 1, 2))
 cv2.polylines(vis_src, [poly], True, (0, 220, 255), 3)
 for idx, pt in enumerate(src_pts):

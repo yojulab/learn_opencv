@@ -37,6 +37,7 @@ out_dir = get_output_dir("ch06")
 key_dir = out_dir / "L1_02_keyframes"
 key_dir.mkdir(parents=True, exist_ok=True)
 
+# 0 나눗셈이나 무한 루프를 방지하기 위해 step과 max_keys는 최소 1로 보정합니다.
 step = max(1, int(args.step))
 max_keys = max(1, int(args.max_keys))
 
@@ -52,6 +53,7 @@ with open_video_capture(src_path) as cap:
         if not ret:
             break
         if idx % step == 0:
+            # 프레임 번호를 FPS로 나눠 초 단위 타임스탬프를 계산합니다.
             ts_sec = idx / meta.fps
             keyframes.append(frame.copy())
             titles.append(f"Frame {idx:02d} ({ts_sec:.2f}s)")
@@ -67,6 +69,7 @@ grid_path = show_image(
     view_mode=args.view_mode,
 )
 
+# 리포트 JSON: 원본 영상 FPS, 샘플링 간격, 추출 프레임 인덱스/타임스탬프 목록
 report = {
     "source": str(src_path),
     "fps": meta.fps,

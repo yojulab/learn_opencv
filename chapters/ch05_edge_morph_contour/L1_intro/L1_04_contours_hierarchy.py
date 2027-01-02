@@ -34,12 +34,19 @@ if img is None:
     raise FileNotFoundError("reference_clean_part.png 로드 실패")
 gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 edges = cv2.Canny(cv2.GaussianBlur(gray, (5, 5), 0), 50, 140)
-closed = cv2.morphologyEx(edges, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5)))
+# 끊어진 에지 선분을 연결해 닫힌 윤곽선(closed contour)으로 만들기 위해 Closing 적용
+closed = cv2.morphologyEx(
+    edges,
+    cv2.MORPH_CLOSE,
+    cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5)),
+)
 
+# RETR_TREE: 부모-자식 포함 관계 전체 반환 / RETR_EXTERNAL: 최외곽 윤곽선만 반환
 contours, hierarchy = cv2.findContours(closed, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
 ext_cnts, _ = cv2.findContours(closed, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
 
 # %%
+# hierarchy[0][i] = [Next, Previous, First_Child, Parent] (Parent==-1이면 최상위 루트)
 hier_arr = hierarchy[0] if hierarchy is not None else np.empty((0, 4), dtype=np.int32)
 valid_tree = [
     (i, c) for i, c in enumerate(contours) if cv2.contourArea(c) >= args.min_area
@@ -48,7 +55,10 @@ root_count = sum(1 for i, _ in valid_tree if int(hier_arr[i][3]) == -1)
 child_count = len(valid_tree) - root_count
 
 print(f"[L1_04] 전체 TREE 윤곽선={len(contours)}, min_area={args.min_area} 필터 후={len(valid_tree)}")
-print(f"  최상위(parent=-1)={root_count}, 자식(parent>=0)={child_count}, RETR_EXTERNAL={len(ext_cnts)}")
+print(
+    f"  최상위(parent=-1)={root_count}, 자식(parent>=0)={child_count}, "
+    f"RETR_EXTERNAL={len(ext_cnts)}"
+)
 
 # %%
 vis_tree = img.copy()

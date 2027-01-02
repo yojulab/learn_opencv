@@ -24,6 +24,7 @@ from shared.config import ensure_samples, get_output_dir
 from shared.grid_utils import make_side_by_side
 from shared.viewer import show_image
 
+# ImageNet 사전학습 모델 표준 정규화 상수 (RGB 채널 순서, 0~1 스케일 기준)
 IMAGENET_MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 IMAGENET_STD = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
@@ -39,24 +40,29 @@ samples_dir = ensure_samples()
 img_path = Path(args.image) if args.image else samples_dir / "reference_clean_part.png"
 out_dir = get_output_dir("ch07")
 
+# OpenCV imread() 결과: (H, W, 3) uint8 BGR
 bgr = cv2.imread(str(img_path))
 if bgr is None:
     raise FileNotFoundError(f"이미지를 읽을 수 없습니다: {img_path}")
 
+# 1) 축소(INTER_AREA) -> 2) BGR→RGB -> 3) 0~1 float32 스케일링 -> 4) 표준화
 resized_bgr = cv2.resize(bgr, (args.size, args.size), interpolation=cv2.INTER_AREA)
 rgb = cv2.cvtColor(resized_bgr, cv2.COLOR_BGR2RGB)
 rgb_f32 = rgb.astype(np.float32) / 255.0
 norm_hwc = (rgb_f32 - IMAGENET_MEAN) / IMAGENET_STD
+# 5) PyTorch 표준 축 순서 변환: (H, W, C) -> (C, H, W)
 chw = np.transpose(norm_hwc, (2, 0, 1))
+# 6) 배치 차원(N=1) 추가: (C, H, W) -> (1, C, H, W)
 nchw = np.expand_dims(chw, axis=0)
 
 # %%
-# 역변환으로 손실 없는 왕복(roundtrip) 확인
+# 역변환(NCHW -> HWC -> 역정규화 -> RGB->BGR)으로 왕복(roundtrip) 오차를 검증합니다.
 inv_hwc = np.transpose(nchw[0], (1, 2, 0))
 inv_rgb = np.clip((inv_hwc * IMAGENET_STD + IMAGENET_MEAN) * 255.0, 0, 255).astype(np.uint8)
 inv_bgr = cv2.cvtColor(inv_rgb, cv2.COLOR_RGB2BGR)
 max_abs_err = int(np.max(np.abs(resized_bgr.astype(np.int16) - inv_bgr.astype(np.int16))))
 
+# 통계 JSON: 변환 전/후 shape·dtype, 채널별 평균/표준편차, 최대 복원 픽셀 오차
 stats = {
     "source": str(img_path),
     "input_shape_hwc": list(resized_bgr.shape),

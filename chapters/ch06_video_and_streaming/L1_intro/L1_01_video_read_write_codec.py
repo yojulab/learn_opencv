@@ -40,10 +40,18 @@ meta_path = out_dir / "L1_01_video_meta.json"
 written_frames = 0
 preview_frame = None
 
+# with 문으로 VideoCapture/VideoWriter의 release() 호출을 보장해 파일 손상을 막습니다.
 with open_video_capture(src_path) as cap:
     meta = read_video_meta(cap, source=src_path)
-    with open_video_writer(copy_path, meta.fps, (meta.width, meta.height), codec=args.codec) as writer:
+    # VideoWriter 프레임 크기는 반드시 (width, height) 순서이며 실제 frame과 같아야 합니다.
+    with open_video_writer(
+        copy_path,
+        meta.fps,
+        (meta.width, meta.height),
+        codec=args.codec,
+    ) as writer:
         while True:
+            # cap.read() 반환값: (성공 여부 bool, (H, W, 3) uint8 BGR 프레임)
             ret, frame = cap.read()
             if not ret:
                 break
@@ -53,6 +61,7 @@ with open_video_capture(src_path) as cap:
             written_frames += 1
 
 # %%
+# 메타 JSON: 원본 비디오 정보(source_meta), 사용 코덱, 기록 프레임 수, 출력 파일 크기
 summary = {
     "source_meta": asdict(meta),
     "codec": args.codec,

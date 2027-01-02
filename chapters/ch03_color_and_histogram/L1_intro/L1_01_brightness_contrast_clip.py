@@ -12,6 +12,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+# 스크립트(.py)와 노트북(.ipynb) 양쪽에서 저장소 루트를 찾아 sys.path에 추가합니다.
 _START = Path(globals()["__file__"]).resolve().parent if "__file__" in globals() else Path.cwd()
 REPO_ROOT = next((p for p in (_START, *_START.parents) if (p / "pyproject.toml").exists()), _START)
 if str(REPO_ROOT) not in sys.path:
@@ -23,6 +24,7 @@ from shared.viewer import show_image
 
 # %%
 parser = argparse.ArgumentParser(description="밝기/명암비 보정 및 클리핑 비교")
+# 선형 변환 공식: out = alpha * img + beta (alpha: 대비 배율, beta: 밝기 이동량)
 parser.add_argument("--alpha", type=float, default=1.35, help="명암비 배율(alpha)")
 parser.add_argument("--beta", type=int, default=45, help="밝기 오프셋(beta)")
 parser.add_argument("--view-mode", choices=["auto", "head", "headless"], default=None)
@@ -31,15 +33,16 @@ args = parser.parse_known_args()[0]
 # %%
 samples_dir = ensure_samples()
 img_path = samples_dir / "lowlight_backlit_part.png"
+# OpenCV imread() 결과: (H, W, 3) uint8 BGR 배열 (값 범위 0~255)
 img = cv2.imread(str(img_path))
 if img is None:
     raise FileNotFoundError(f"이미지를 불러오지 못했습니다: {img_path}")
 
-# uint8 단순 연산 (랩어라운드 발생 가능)
+# uint8 단순 덧셈: 255를 넘으면 0부터 다시 도는 랩어라운드(예: 240+45=29) 오류가 발생합니다.
 naive_wrap = (img + np.uint8(max(0, min(255, args.beta)))).astype(np.uint8)
-# cv2.convertScaleAbs: |alpha * src + beta| 후 saturate_cast<uint8>
+# cv2.convertScaleAbs: |alpha * src + beta| 계산 후 포화(saturate) 캐스팅으로 255에 고정합니다.
 scale_abs = cv2.convertScaleAbs(img, alpha=args.alpha, beta=args.beta)
-# np.clip: float32 연산 후 [0, 255] 클리핑
+# np.clip: float32로 확장해 안전하게 연산한 뒤 [0, 255]로 잘라 uint8로 되돌립니다.
 np_clipped = np.clip(img.astype(np.float32) * args.alpha + args.beta, 0, 255).astype(np.uint8)
 
 # %%

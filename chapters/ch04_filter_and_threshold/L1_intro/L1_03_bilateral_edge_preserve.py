@@ -34,6 +34,8 @@ if clean is None or noisy is None:
     raise FileNotFoundError("필수 샘플 이미지를 불러오지 못했습니다.")
 
 # 가우시안 비교 기준선 + Bilateral 2종
+# sigmaColor가 클수록 밝기 차이가 큰 픽셀까지 섞여 엣지가 더 부드러워집니다.
+# sigmaSpace가 클수록 공간적으로 멀리 떨어진 픽셀까지 평활화에 참여합니다.
 gauss_ref = cv2.GaussianBlur(noisy, (5, 5), 0)
 bilat_mild = cv2.bilateralFilter(noisy, args.diameter, sigmaColor=35, sigmaSpace=35)
 bilat_strong = cv2.bilateralFilter(noisy, args.diameter, sigmaColor=90, sigmaSpace=90)

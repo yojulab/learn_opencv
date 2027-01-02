@@ -30,8 +30,10 @@ def coco_to_yolo_bbox(
     """COCO `[x_min, y_min, w, h]` 픽셀 좌표를 YOLO 정규화 `[cx, cy, w, h]`로 변환합니다."""
     x, y, w, h = (float(v) for v in bbox_xywh)
     iw, ih = float(img_w), float(img_h)
+    # 0으로 나누는 오류를 방지하기 위해 이미지 크기가 양수인지 확인합니다.
     if iw <= 0 or ih <= 0:
         raise ValueError(f"이미지 크기는 양수여야 합니다: width={img_w}, height={img_h}")
+    # 중심점(cx, cy)과 폭/높이(w, h)를 각각 이미지 폭/높이로 나눠 0~1 범위로 정규화합니다.
     cx = (x + w / 2.0) / iw
     cy = (y + h / 2.0) / ih
     return (cx, cy, w / iw, h / ih)
@@ -47,6 +49,7 @@ def yolo_to_coco_bbox(
     iw, ih = float(img_w), float(img_h)
     if iw <= 0 or ih <= 0:
         raise ValueError(f"이미지 크기는 양수여야 합니다: width={img_w}, height={img_h}")
+    # 정규화 값을 다시 픽셀 단위로 복원하고 중심점에서 절반 크기를 빼 좌상단(x, y)을 구합니다.
     w = nw * iw
     h = nh * ih
     x = cx * iw - w / 2.0
@@ -70,6 +73,7 @@ if __name__ == "__main__":
     results = []
     max_err = 0.0
 
+    # COCO -> YOLO -> COCO 왕복 변환 후 부동소수점 최대 오차를 검증합니다.
     for ann in data["annotations"]:
         meta = img_map[ann["image_id"]]
         bbox = ann["bbox"]

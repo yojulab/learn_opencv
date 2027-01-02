@@ -1,9 +1,10 @@
-numpy>=1.26.0
+numpy>=2.2.6
 scipy>=1.12.0
 pillow>=10.0.0
-opencv-python>=4.10.0,<5.0.0
+opencv-python>=5.1.0.95
 matplotlib>=3.8.0
-albumentations>=1.4.0
+torch>=2.16.0
+albumentationsx>=2.7.0
 pyyaml>=6.0.1
 fastapi>=0.110.0
 uvicorn>=0.28.0

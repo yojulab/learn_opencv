@@ -24,6 +24,7 @@ from shared.config import ensure_samples, get_output_dir
 from shared.grid_utils import draw_korean_text, make_grid_2x2
 from shared.viewer import show_image
 
+# 4색 마커 시각화 색상(BGR) 및 OpenCV uint8 HSV 검출 범위 (H: 0~179, S/V: 0~255)
 DEFAULT_HSV_SPECS: dict[str, dict[str, Any]] = {
     "red": {
         "bgr": (40, 40, 235),
@@ -55,6 +56,7 @@ def build_color_mask(
             mask,
             cv2.inRange(hsv, np.array(lo, dtype=np.uint8), np.array(hi, dtype=np.uint8)),
         )
+    # 타원형 5x5 커널: OPEN으로 배경 잡점을 제거하고 CLOSE로 마커 내부 구멍을 메웁니다.
     kernel = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
@@ -76,6 +78,7 @@ def inspect_colors(
     for name in names:
         spec = DEFAULT_HSV_SPECS[name]
         mask = build_color_mask(hsv, spec["ranges"])
+        # RETR_EXTERNAL: 외곽 윤곽선만 추출해 내부 구멍 컨투어의 중복 집계를 피합니다.
         contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         valid_boxes: list[list[int]] = []
         total_area = 0.0
@@ -113,9 +116,17 @@ def inspect_colors(
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="강건 HSV 컬러 마커 검사기")
     parser.add_argument("--source", choices=["clean", "lowlight"], default="lowlight")
-    parser.add_argument("--target", choices=["all", "red", "green", "blue", "yellow"], default="all")
+    parser.add_argument(
+        "--target",
+        choices=["all", "red", "green", "blue", "yellow"],
+        default="all",
+    )
     parser.add_argument("--min-area", type=int, default=500, help="최소 검출 면적(px)")
-    parser.add_argument("--apply-clahe", action="store_true", help="검사 전 LAB L-채널 CLAHE 적용")
+    parser.add_argument(
+        "--apply-clahe",
+        action="store_true",
+        help="검사 전 LAB L-채널 CLAHE 적용",
+    )
     parser.add_argument("--view-mode", choices=["auto", "head", "headless"], default=None)
     return parser.parse_known_args()[0]
 
@@ -129,12 +140,17 @@ def main() -> None:
         raise FileNotFoundError(f"이미지를 찾을 수 없습니다: {fname}")
 
     if args.apply_clahe:
+        # 저조도 영상의 색상 검출률을 높이기 위해 밝기(L) 채널만 CLAHE로 보정합니다.
         lab = cv2.cvtColor(img, cv2.COLOR_BGR2LAB)
         l_ch, a_ch, b_ch = cv2.split(lab)
         clahe = cv2.createCLAHE(clipLimit=2.2, tileGridSize=(8, 8))
         img = cv2.cvtColor(cv2.merge([clahe.apply(l_ch), a_ch, b_ch]), cv2.COLOR_LAB2BGR)
 
-    overlay, mask_panels, findings = inspect_colors(img, min_area=args.min_area, target_color=args.target)
+    overlay, mask_panels, findings = inspect_colors(
+        img,
+        min_area=args.min_area,
+        target_color=args.target,
+    )
     union_mask_view = mask_panels[0] if len(mask_panels) == 1 else np.maximum.reduce(mask_panels)
     hsv_vis = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
     s_vis = cv2.applyColorMap(hsv_vis[:, :, 1], cv2.COLORMAP_VIRIDIS)
@@ -155,6 +171,7 @@ def main() -> None:
         save_path=out_dir / "l2_02_hsv_inspector_grid.png",
         view_mode=args.view_mode,
     )
+    # JSON 리포트: 색상별 PASS/MISSING 상태, 검출 개수, 면적(px), 바운딩 박스(xywh)
     report = {
         "source": fname,
         "apply_clahe": args.apply_clahe,
