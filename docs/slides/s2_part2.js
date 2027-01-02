@@ -271,8 +271,8 @@
       const T = title(el, 'PART 2 · CH.04 FILTER & THRESHOLD MATRIX', '필터링 4종 &amp; <span class="hl">이진화 3종 비교표</span>', { y: 46 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const c1 = card(el, { x: 100, y: 205, w: 1720, h: 325, pad: 24 });
-      c1.innerHTML = `<div class="h4" style="margin-bottom:10px">공간 필터링 비교</div>
+      const c1 = card(el, { x: 100, y: 205, w: 1720, h: 325, pad: 18 });
+      c1.innerHTML = `<div class="h4" style="margin-bottom:8px">공간 필터링 비교</div>
         <div class="table-wrapper" tabindex="0" role="region" aria-label="공간 필터 비교표">
           <table class="tbl tbl-sm">
             <thead><tr><th scope="col">필터</th><th scope="col">강점</th><th scope="col">엣지 보존</th><th scope="col">처리 속도</th><th scope="col">추천 입력</th></tr></thead>
@@ -415,8 +415,8 @@
       const T = title(el, 'PART 2 · CH.05 MORPHOLOGY & CONTOUR', '모폴로지 4연산 &amp; <span class="hl">컨투어 계층 비교표</span>', { y: 46 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const c1 = card(el, { x: 100, y: 205, w: 1720, h: 320, pad: 24 });
-      c1.innerHTML = `<div class="h4" style="margin-bottom:10px">모폴로지 핵심 연산</div>
+      const c1 = card(el, { x: 100, y: 205, w: 1720, h: 320, pad: 16 });
+      c1.innerHTML = `<div class="h4" style="margin-bottom:8px">모폴로지 핵심 연산</div>
         <div class="table-wrapper" tabindex="0" role="region" aria-label="모폴로지 연산 비교표">
           <table class="tbl tbl-sm">
             <thead><tr><th scope="col">연산</th><th scope="col">동작</th><th scope="col">시각적 효과</th><th scope="col">주요 용도</th></tr></thead>

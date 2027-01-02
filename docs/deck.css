@@ -67,7 +67,11 @@ code, .code { font-weight: 600; background: rgba(15,27,61,.08); padding: .08em .
 .theme-ink code, .theme-night code, .theme-blue code, .theme-green code { background: rgba(255,255,255,.14); }
 
 /* 카드 & 창 */
-.card { position: absolute; background: var(--card); border-radius: 24px; box-shadow: 0 1px 0 rgba(15,27,61,.05), 0 24px 48px -24px rgba(15,27,61,.22), 0 0 0 1.5px rgba(15,27,61,.06); padding: 28px 32px; color: var(--ink); overflow: hidden; }
+.card { position: absolute; background: var(--card); border-radius: 24px; box-shadow: 0 1px 0 rgba(15,27,61,.05), 0 24px 48px -24px rgba(15,27,61,.22), 0 0 0 1.5px rgba(15,27,61,.06); padding: 28px 32px; color: var(--ink); overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: rgba(100,116,139,.42) transparent; }
+.card:has(.viz-frame) { overflow: hidden; }
+.card::-webkit-scrollbar { width: 6px; }
+.card::-webkit-scrollbar-track { background: transparent; }
+.card::-webkit-scrollbar-thumb { background: rgba(100,116,139,.42); border-radius: 999px; }
 .theme-ink .card, .theme-night .card { box-shadow: 0 0 0 1.5px rgba(255,255,255,.12), 0 24px 48px -24px rgba(0,0,0,.6); color: var(--fg); }
 .win { position: absolute; background: var(--card, #fff); border-radius: 20px; box-shadow: 0 2px 0 rgba(15,27,61,.06), 0 28px 54px -20px rgba(15,27,61,.24), 0 0 0 1.5px rgba(15,27,61,.08); overflow: hidden; color: var(--ink); }
 .win.dark { background: #0E1530; color: #E6EAF5; box-shadow: 0 28px 64px -20px rgba(0,0,0,.6), 0 0 0 1.5px rgba(255,255,255,.1); }

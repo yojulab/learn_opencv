@@ -385,7 +385,9 @@
         ${o.badge ? `<span class="chip" style="background:${o.badgeBg || '#DCE6FF'};color:${o.badgeFg || '#1E4FD0'}">${esc(o.badge)}</span>` : ''}
       </div>`;
     }
-    const bh = o.boxH || (o.title ? o.h - 98 : o.h - 44);
+    const pad = o.pad ?? 22;
+    const maxBh = Math.max(80, o.h - pad * 2 - (o.title ? 54 : 0));
+    const bh = o.boxH ? Math.min(o.boxH, maxBh) : maxBh;
     c.innerHTML = `${headHtml}<div class="diagram-box" style="height:${bh}px">${o.svg || ''}</div>`;
     return c;
   }

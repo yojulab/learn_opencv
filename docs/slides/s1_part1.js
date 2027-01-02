@@ -278,8 +278,8 @@
       const T = title(el, 'PART 1 · CH.02 INTERPOLATION & TRANSFORMS', 'Resize <span class="hl">보간법 4종</span> 및 기하 변환 비교', { y: 46 });
       A(T.t, 'up', 0, { dur: 0.4 });
 
-      const c1 = card(el, { x: 100, y: 205, w: 1720, h: 315, pad: 24 });
-      c1.innerHTML = `<div class="h4" style="margin-bottom:10px">Resize 보간법 선택 기준</div>
+      const c1 = card(el, { x: 100, y: 205, w: 1720, h: 315, pad: 16 });
+      c1.innerHTML = `<div class="h4" style="margin-bottom:8px">Resize 보간법 선택 기준</div>
         <div class="table-wrapper" tabindex="0" role="region" aria-label="보간법 비교표">
           <table class="tbl tbl-sm">
             <thead><tr><th scope="col">보간법</th><th scope="col">계산 방식</th><th scope="col">속도</th><th scope="col">추천 상황</th></tr></thead>
