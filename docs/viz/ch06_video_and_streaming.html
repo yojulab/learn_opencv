@@ -87,6 +87,17 @@
         <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch06_video_and_streaming.md" target="_blank" rel="noopener noreferrer">📖 Ch.06 교안 ↗</a>
       </div>
     </section>
+    <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr><td>멀티스레드 비디오 지연 해소, FastAPI MJPEG 원격 관제·모션 이벤트 녹화 (스마트팩토리 CCTV·물류 라인)</td><td>단일 스레드 드롭·Headless <code>imshow</code> 불가·상시 녹화 용량 폭증 → 유한 큐 리더·웹 스트림·임계값 클립 저장</td><td>클래스 구분 불가, 다중 접속 시 MJPEG 대역폭 부담 → <b>Ch.07 딥러닝 전처리</b> 및 WebRTC/HLS 검토</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 </body>
 </html>

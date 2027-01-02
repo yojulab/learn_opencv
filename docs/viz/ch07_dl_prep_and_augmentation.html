@@ -88,6 +88,17 @@
         <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch07_dl_prep_and_augmentation.md" target="_blank" rel="noopener noreferrer">📖 Ch.07 교안 ↗</a>
       </div>
     </section>
+    <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr><td>YOLO Letterbox 비율 보존·<code>AlbumentationsX</code> BBox 동기화 데이터셋 생성 (객체 검출 학습 파이프라인·MLOps)</td><td>강제 리사이즈 왜곡·증강 좌표 불일치·라벨 결함 미검출 → 패딩 역변환·<code>BboxParams</code>·EDA·비디오→데이터셋 CLI</td><td>합성/규칙 증강은 실환경 도메인 갭 잔존 → 실촬영 검수·Label Studio 라벨링 연계</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 </body>
 </html>

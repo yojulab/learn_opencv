@@ -85,6 +85,17 @@
         <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch02_geometry_and_roi.md" target="_blank" rel="noopener noreferrer">📖 Ch.02 교안 ↗</a>
       </div>
     </section>
+    <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr><td>기울어진 계기판·문서 4점 Homography 정면 보정, 고정 검사 구역 일괄 추출 (OCR·게이지 판독·라인 부품 ROI)</td><td>단순 회전·크롭의 사다리꼴 왜곡과 <code>selectROI</code> 서버 블로킹 → 4점 투시 변환·JSON 선언형 템플릿 크롭</td><td>곡면/렌즈 왜곡 미해결, 꼭짓점 순서 오류 시 꼬임, 카메라 이동 시 오차 → <b>Ch.03 명암·Ch.05 윤곽선</b> 연계</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 </body>
 </html>

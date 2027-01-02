@@ -28,7 +28,13 @@ flowchart LR
 | `data/samples/conveyor_3s.mp4` | MP4 | 3초(15fps, 45프레임) 이동 객체 합성 동영상 | `ch06`, `ch07` |
 | `data/samples/annotations/` | JSON / TXT / YAML | COCO JSON(EDA 결함 케이스 포함), YOLO TXT 및 `data.yaml` | `ch07` |
 
-## 3. 생성 및 재생성 명령
+## 3. 합성 자산을 사용하는 이유와 실촬영 전환 시 한계
+
+- **왜 합성 자산(`generate_synthetic_assets.py`)을 쓰는가**: 외부 대용량 이미지·영상은 링크 만료·저작권·재현성 문제를 일으키고, CI/Docker 테스트에서 네트워크 의존이 실패 원인이 됩니다.
+- **해결점**: 저조도·역광, 기울어진 계기판, 소금후추 노이즈, 결함 차영상, 이동 컨베이어 영상, EDA 결함 포함 라벨을 결정론적 시드로 즉시 생성해 챕터별 문제 상황을 정확히 재현합니다.
+- **실제 카메라 환경 전환 시 한계**: 합성 데이터에는 렌즈 왜곡, 실제 금속 난반사, 모션 블러, 다양한 배경 클러터가 단순화되어 있습니다. 현업 배포 전에는 반드시 실촬영 데이터로 임계값·보간·증강 파라미터를 재보정해야 합니다.
+
+## 4. 생성 및 재생성 명령
 
 ```bash
 python data/generate_synthetic_assets.py

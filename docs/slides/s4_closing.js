@@ -17,16 +17,16 @@
       const tbl = card(el, { x: 100, y: 205, w: 1720, h: 665, pad: 24 });
       tbl.innerHTML = `<div class="table-wrapper" tabindex="0" role="region" aria-label="상황별 OpenCV 기법 선택 매트릭스">
         <table class="tbl tbl-sm">
-          <thead><tr><th scope="col">현업 증상 / 문제</th><th scope="col">1순위 해법</th><th scope="col">주의할 함정</th><th scope="col">참고 챕터</th></tr></thead>
+          <thead><tr><th scope="col">현업 증상 (이전 한계)</th><th scope="col">1순위 해법</th><th scope="col">남은 한계 / 주의할 함정</th><th scope="col">참고 챕터</th></tr></thead>
           <tbody>
-            <tr><th scope="row">CI/Docker에서 imshow 오류</th><td><code>VIEW_MODE=headless</code> + <code>shared.viewer</code></td><td>head·headless 패키지 혼재 설치</td><td>Ch.01</td></tr>
-            <tr><th scope="row">기울어진 계기판·문서</th><td>4점 <code>getPerspectiveTransform</code> + warp</td><td>코너 4점 순서(좌상·우상·우하·좌하) 불일치</td><td>Ch.02</td></tr>
-            <tr><th scope="row">역광·저조도로 부품이 어두움</th><td>LAB <code>L</code> 채널에만 <b>CLAHE</b> 적용</td><td>RGB 전체 HE 적용 시 색 왜곡·노이즈 증폭</td><td>Ch.03</td></tr>
-            <tr><th scope="row">소금후추 노이즈 + 엣지 보존</th><td><b>Median</b> 또는 <b>Bilateral</b> 필터</td><td>큰 Gaussian 커널은 결함 경계를 뭉갬</td><td>Ch.04</td></tr>
-            <tr><th scope="row">불균일 조명 아래 글자/부품 추출</th><td><b>Adaptive Threshold</b></td><td>전역 임계값은 그림자 영역이 통째로 검정 처리</td><td>Ch.04</td></tr>
-            <tr><th scope="row">정상 대비 스크래치·찍힘 검출</th><td><code>absdiff</code> → Morph Open → Contour</td><td>조명 편차 미보정 시 오탐 다발</td><td>Ch.05</td></tr>
-            <tr><th scope="row">웹캠/RTSP 프레임 지연·드롭</th><td><b>멀티스레드 리더</b> + 최신 프레임 유지</td><td>처리 루프에서 동기 <code>cap.read()</code> 대기</td><td>Ch.06</td></tr>
-            <tr><th scope="row">YOLO 학습 입력 찌그러짐</th><td>비율 유지 <b>Letterbox 패딩</b> + BBox 보정</td><td>단순 Resize로 비율·좌표 불일치</td><td>Ch.07</td></tr>
+            <tr><th scope="row">CI/Docker에서 imshow 오류</th><td><code>VIEW_MODE=headless</code> + <code>shared.viewer</code></td><td>head·headless 패키지 혼재 설치 충돌</td><td>Ch.01</td></tr>
+            <tr><th scope="row">기울어진 계기판·문서 판독 실패</th><td>4점 <code>getPerspectiveTransform</code> + warp</td><td>코너 순서 오류 꼬임 · 곡면 왜곡 미해결</td><td>Ch.02</td></tr>
+            <tr><th scope="row">역광·저조도 라인 부품 암부 손실</th><td>LAB <code>L</code> 채널에만 <b>CLAHE</b> 적용</td><td>과도한 clipLimit 시 센서 노이즈 증폭</td><td>Ch.03</td></tr>
+            <tr><th scope="row">소금후추 노이즈 + 결함 경계 흐림</th><td><b>Median</b> 또는 <b>Bilateral</b> 필터</td><td>Bilateral 연산량 부담 · 과대 커널 손실</td><td>Ch.04</td></tr>
+            <tr><th scope="row">불균일 조명 아래 글자/부품 붕괴</th><td><b>Adaptive Threshold</b></td><td>균일 배경 미세 반점 → 모폴로지 보완</td><td>Ch.04</td></tr>
+            <tr><th scope="row">정상 대비 스크래치·찍힘 미검출</th><td><code>absdiff</code> → Morph Open → Contour</td><td>위치·조명 편차 오탐 · 정지 영상 한계</td><td>Ch.05</td></tr>
+            <tr><th scope="row">웹캠/RTSP 프레임 지연·드롭</th><td><b>멀티스레드 리더</b> + FastAPI MJPEG</td><td>CPU 병목은 멀티프로세스 · 대역폭 고려</td><td>Ch.06</td></tr>
+            <tr><th scope="row">YOLO 학습 입력 왜곡·박스 불일치</th><td><b>Letterbox</b> + AlbumentationsX 동기화</td><td>합성 증강 도메인 갭 → 실촬영 검수</td><td>Ch.07</td></tr>
           </tbody>
         </table>
       </div>`;

@@ -88,6 +88,17 @@
         <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch03_color_and_histogram.md" target="_blank" rel="noopener noreferrer">📖 Ch.03 교안 ↗</a>
       </div>
     </section>
+    <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr><td>역광·저조도 라인 부품 대비 복원 및 색상 마커 판정 (전자부품 컬러 코드·과일 선별·야간 설비 모니터링)</td><td>RGB 조도 취약·전역 HE 과포화/색 왜곡 → <code>LAB</code> L채널 <code>CLAHE</code> 및 <code>HSV inRange</code>(Red 2구간) 분리</td><td><code>clipLimit</code> 과다 시 센서 노이즈 증폭, 무채색·반사 오탐 → <b>Ch.04 필터·이진화</b> 연계</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 </body>
 </html>

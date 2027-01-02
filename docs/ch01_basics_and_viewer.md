@@ -2,6 +2,14 @@
 
 > 상위 허브: [learn_opencv](../README.md) · 실습 폴더: [ch01_basics_and_viewer](../chapters/ch01_basics_and_viewer/README.md)
 
+## 기술 사용 이유 · 실무 업무 예시 · 한계와 보완
+
+| 기술 / 패턴 | 사용 이유 & 실무 업무 예시 | 이전 방식 한계 → 해결점 | 부족한 점(한계) & 다음 연결 |
+| :--- | :--- | :--- | :--- |
+| **`BGR↔RGB` · `shape/dtype` 점검** | 모델 입력·리포트 색 반전 방지 (제조 대시보드·데이터 수집) | OpenCV 기본 `BGR`을 그대로 시각화/학습 → 채널 표준화·`nbytes` 확인 | 채널 수 불일치는 `ensure_bgr()` 가드 병행 필요 |
+| **Head / Headless 이중 뷰어** | 로컬 GUI와 Docker/CI 충돌 방지 (자동화 파이프라인) | `cv2.imshow()` 직접 호출 시 무인 서버 크래시 → `VIEW_MODE` 자동 분기 | 패키지 혼재 설치는 `diagnose_opencv_env()`로 사전 진단 |
+| **Pillow 한글 · 배치 무결성 감사** | 검사 상태 한글 표기·손상 파일 차단 (품질 리포트) | `cv2.putText()` 깨짐·육안 누락 → TrueType 렌더링·JSON 감사 | 기울기·저조도 불량은 미검출 → **Ch.02 기하·Ch.03 명암** |
+
 ## 1. 학습 목표
 
 - OpenCV 이미지 배열의 축 순서 `(H, W, C)`, 자료형 `uint8`, 채널 순서 `BGR`을 정확히 구분한다.

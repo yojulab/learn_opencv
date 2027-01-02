@@ -48,7 +48,13 @@ docker exec part2_dl_app python3 -c "import cv2, albumentations as A; print(cv2.
    - 샘플 URI: `https://data.heartex.net/q/ff4068c9dd.json`
 4. **Labeling Setup**에서 이미지/텍스트 템플릿을 선택한 뒤 **Save**를 눌러 태스크 목록을 확인합니다.
 
-## 4. Windows OS / WSL2 / macOS GUI(`cv2.imshow`) 설정
+## 5. 단일 컨테이너·패키지 정렬 이유 및 운영 한계
+
+- **왜 통합 Compose 환경을 쓰는가**: 로컬 OS별로 `opencv-python`과 `opencv-python-headless` 혼재 충돌, 구 `albumentations` 버전 불일치, Label Studio 의존성 충돌이 잦습니다.
+- **해결점**: `OpenCV 5.1`·`AlbumentationsX`·`PyTorch` 시스템 환경과 `/opt/label-studio` 격리 환경을 한 이미지에 정렬하고 공유 볼륨(`/apps`)으로 실습·라벨링 데이터를 유지합니다.
+- **운영 전환 시 한계**: 학습·개발 편의용 단일 컨테이너 구성이므로, 실제 운영에서는 GUI(X11)를 제외한 경량 `headless` 추론 이미지 분리, GPU 드라이버/시크릿 관리, 리소스 제한·오토스케일링이 필요합니다.
+
+## 6. Windows OS / WSL2 / macOS GUI(`cv2.imshow`) 설정
 
 | 환경 변수 | 기본값 | 설명 |
 | :--- | :---: | :--- |

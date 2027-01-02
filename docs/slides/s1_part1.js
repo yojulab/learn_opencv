@@ -32,8 +32,8 @@
           ['Ch.02', '기하·ROI', 'Resize 보간법, Affine, 4점 Homography 계기판 보정', 'chapters/ch02_geometry_and_roi'],
         ],
         highlights: [
-          ['환경 안전성', 'VIEW_MODE=auto|head|headless 어댑터로 GUI 창 유무와 무관하게 동일 코드 실행'],
-          ['실무 핵심', '기울어진 계기판·문서를 4점 Homography로 정면 보정한 뒤 JSON 템플릿으로 일괄 ROI 크롭'],
+          ['이중 뷰어 (이전 한계 → 해결)', 'imshow 크래시를 VIEW_MODE=auto|head|headless 자동 분기로 해소 (혼재 설치 점검 필수)'],
+          ['원근 보정 (이전 한계 → 해결)', '단순 회전 한계를 4점 Homography로 풀어 계기판 정면화·JSON ROI화 (곡면·조명 → Part 2)'],
         ],
         callout: '어느 환경에서나 깨지지 않는 뷰어를 설계하고, 기울어진 사진을 정면으로 펴는 원리는?',
         abbr: [['BGR', 'Blue-Green-Red'], ['ROI', 'Region of Interest'], ['GUI', 'Graphical User Interface']],
@@ -91,10 +91,10 @@
       const rightCard = card(el, { x: 1070, y: 205, w: 750, h: 615, pad: 26 });
       rightCard.innerHTML = `<div class="h4" style="margin-bottom:14px">Ch.01 입문 핵심 4가지</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>1. None 반환 체크 필수</strong><span>파일 경로가 틀려도 예외 대신 <code>None</code>을 반환하므로 로드 직후 검증합니다.</span></div>
-          <div class="mini-card"><strong>2. Grayscale 채널 축소</strong><span><code>(H, W, 3)</code> → <code>(H, W)</code> 2차원 배열로 바뀌어 메모리·연산량이 1/3로 줄어듭니다.</span></div>
-          <div class="mini-card"><strong>3. 도형 그리기 &amp; 한글</strong><span><code>rectangle</code>, <code>circle</code>, <code>line</code>으로 표시하고 한글 라벨은 Pillow로 덧씌웁니다.</span></div>
-          <div class="mini-card"><strong>4. 배치 이미지 감사</strong><span><code>batch_parts/</code> 폴더 전체의 해상도·채널·손상 여부를 JSON/표로 일괄 점검합니다.</span></div>
+          <div class="mini-card"><strong>1. None 반환 체크 (무결성)</strong><span>잘못된 경로가 조용히 <code>None</code>을 반환하는 한계를 로드 직후 검증으로 차단합니다.</span></div>
+          <div class="mini-card"><strong>2. Grayscale 채널 축소</strong><span>색상 불필요 검사에서 메모리를 1/3로 줄입니다. (색 구분 필요 시 RGB/HSV 유지)</span></div>
+          <div class="mini-card"><strong>3. 도형·Pillow 한글 오버레이</strong><span><code>putText</code> 한글 <code>???</code> 깨짐을 Pillow 폰트로 해결합니다. (OS별 폰트 경로 확인)</span></div>
+          <div class="mini-card"><strong>4. 배치 이미지 감사</strong><span>손상·채널 불일치 파일 유입을 JSON 리포트로 막습니다. (기울기·조명은 Ch.02~03)</span></div>
         </div>`;
       A(rightCard, 'up', 0.18, { dur: 0.42 });
 
@@ -256,9 +256,9 @@
       const rightCard = card(el, { x: 1170, y: 205, w: 650, h: 615, pad: 26 });
       rightCard.innerHTML = `<div class="h4" style="margin-bottom:14px">Ch.02 실무 포인트</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>1. 축소 vs 확대 보간법</strong><span>축소는 <code>INTER_AREA</code>, 확대는 <code>INTER_CUBIC</code>/<code>LINEAR</code>가 계단 현상을 줄입니다.</span></div>
-          <div class="mini-card"><strong>2. ROI 마우스 vs JSON 설정</strong><span>탐색 시엔 마우스 선택, 운영·CI에선 <code>roi_templates.json</code>으로 재현성을 확보합니다.</span></div>
-          <div class="mini-card"><strong>3. 좌표 순서 검증</strong><span>4점 순서가 꼬이면 출력 이미지가 뒤집히거나 모래시계 모양으로 찌그러집니다.</span></div>
+          <div class="mini-card"><strong>1. 축소 vs 확대 보간법</strong><span>단일 보간법 계단·흐림을 <code>AREA</code>(축소)/<code>CUBIC</code>(확대)로 줄입니다. (비율 왜곡 → Ch.07)</span></div>
+          <div class="mini-card"><strong>2. ROI 마우스 vs JSON 설정</strong><span>무인 환경 <code>selectROI</code> 멈춤을 JSON 템플릿으로 해결합니다. (위치 변동 → Ch.05)</span></div>
+          <div class="mini-card"><strong>3. 좌표 순서 &amp; 곡면 한계</strong><span>4점 순서 오류 시 꼬이며 렌즈·곡면 왜곡은 별도 보정이 필요합니다.</span></div>
         </div>`;
       A(rightCard, 'up', 0.18, { dur: 0.42 });
 

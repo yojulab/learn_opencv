@@ -24,7 +24,13 @@ flowchart LR
 | [`grid_utils.py`](./grid_utils.py) | BGR→RGB 변환, uint8 3채널 정규화, 2×2 비교 그리드 및 Pillow 한글 텍스트 렌더링 | `bgr_to_rgb()`, `ensure_bgr()`, `FONT_CANDIDATES` |
 | [`video_io.py`](./video_io.py) | `VideoCapture` 메타데이터 추출 및 자동 `release()` 보장 컨텍스트 매니저 | `VideoMeta`, `read_video_meta()`, `open_video_capture()` |
 
-## 3. 설치 및 임포트 예시
+## 3. 공통 모듈화 이유 및 운영 환경 한계
+
+- **왜 `shared/`로 분리했는가**: 각 실습 스크립트가 경로 탐색·GUI 가드·한글 폰트·`VideoCapture.release()`를 중복 구현하면 `opencv-python`/`headless` 혼재 크래시, 한글 `???` 깨짐, 카메라 핸들 누수가 반복됩니다.
+- **해결점**: 환경 진단(`viewer.py`), `BGR↔RGB`·한글 오버레이(`grid_utils.py`), 안전한 비디오 컨텍스트(`video_io.py`), 재현 시드·출력 경로(`config.py`)를 단일 진실 원천(SSOT)으로 표준화했습니다.
+- **실무/프로덕션 전환 시 한계**: 로컬 파일·단일 프로세스 기준 경량 유틸리티이므로 RTSP 재연결 백오프, 분산 로깅, 비동기 GPU 버퍼 풀, 컨테이너 헬스체크는 상위 서비스 계층에서 별도 보강해야 합니다.
+
+## 4. 설치 및 임포트 예시
 
 ```bash
 pip install -e ".[headless,dev]"

@@ -30,9 +30,9 @@ DECK.part('prologue', 'Prologue · 입문 오리엔테이션', '#2F6BFF');
           </div>
         </div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)"><strong style="color:#4BE3A6">강의 철학</strong><span style="color:#DCE3F5">긴 코드를 외우는 대신 다이어그램과 비교표로 원리를 이해하고, GitHub 링크로 즉시 실행합니다.</span></div>
-          <div class="mini-card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)"><strong style="color:#9DBBFF">이 저장소의 범위</strong><span style="color:#DCE3F5">3 Parts · 7 Chapters — 픽셀·뷰어 → 기하·ROI → 명암·필터·컨투어 → 비디오·MJPEG → 딥러닝 증강</span></div>
-          <div class="mini-card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)"><strong style="color:#FCD34D">실행 원칙</strong><span style="color:#DCE3F5">외부 다운로드 없이 <code>generate_synthetic_assets.py</code>로 모든 부품·계기판·영상을 즉시 재현합니다.</span></div>
+          <div class="mini-card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)"><strong style="color:#4BE3A6">강의 철학</strong><span style="color:#DCE3F5">코드 암기 대신 이전 한계→해결점을 도식·표로 이해하고 GitHub 링크로 즉시 실행합니다.</span></div>
+          <div class="mini-card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)"><strong style="color:#9DBBFF">이 저장소의 범위</strong><span style="color:#DCE3F5">뷰어·원근 보정 → CLAHE·필터·결함 차영상 → 멀티스레드 MJPEG → BBox 증강까지 연결합니다.</span></div>
+          <div class="mini-card" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14)"><strong style="color:#FCD34D">실행 원칙</strong><span style="color:#DCE3F5">외부 다운로드 의존 한계를 <code>generate_synthetic_assets.py</code> 결정론적 생성으로 해결합니다.</span></div>
         </div>`;
       A(prof, 'up', 0.12, { dur: 0.42 });
 

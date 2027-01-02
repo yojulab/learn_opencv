@@ -33,8 +33,8 @@
           ['Ch.05', '엣지·컨투어', 'Sobel/Canny, 모폴로지, 계층, 차영상 결함 탐지', 'chapters/ch05_edge_morph_contour'],
         ],
         highlights: [
-          ['역광 해법', 'RGB 전체 대신 LAB의 L 채널에만 CLAHE를 적용해 색 왜곡 없이 암부를 복원'],
-          ['불균일 조명', '전역 Otsu가 실패하는 그림자 환경에서는 지역 기반 Adaptive Threshold로 전환'],
+          ['역광 해법 (이전 한계 → 해결)', '전역 HE 포화·색 왜곡을 LAB L채널 CLAHE로 해소 (노이즈 증폭 → Ch.04 필터)'],
+          ['불균일 조명 (이전 한계 → 해결)', '전역 Otsu 붕괴를 Adaptive Threshold·차영상으로 극복 (정지 영상 한계 → Part 3)'],
         ],
         callout: '어둡고 노이즈가 많은 부품 사진에서 스크래치 결함 영역만 깨끗하게 분리하려면?',
         abbr: [['HE', 'Histogram Equalization'], ['HSV', 'Hue-Saturation-Value'], ['LAB', 'Lightness-a-b Color Space']],
@@ -91,9 +91,9 @@
       const rightCard = card(el, { x: 1110, y: 205, w: 710, h: 615, pad: 26 });
       rightCard.innerHTML = `<div class="h4" style="margin-bottom:14px">초급자 자주 하는 실수</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>1. NumPy 단순 덧셈 오버플로</strong><span><code>uint8(250)+10 == 4</code>로 밝은 곳이 검게 깨집니다. <code>cv2.convertScaleAbs</code> 또는 <code>np.clip</code>을 사용하세요.</span></div>
-          <div class="mini-card"><strong>2. 컬러 3채널 전체 평활화</strong><span>BGR 각각에 HE를 걸면 색 균형이 무너집니다. LAB의 <code>L</code> 채널만 보정하세요.</span></div>
-          <div class="mini-card"><strong>3. 빨간색 HSV 경계 누락</strong><span>Hue는 0과 179가 맞닿은 원형이므로 빨강 마스킹 시 2개 <code>inRange</code>를 OR 결합합니다.</span></div>
+          <div class="mini-card"><strong>1. NumPy 단순 덧셈 오버플로</strong><span><code>uint8</code> 래핑 반전을 <code>convertScaleAbs</code>/<code>np.clip</code>으로 막습니다. (역광은 CLAHE 필요)</span></div>
+          <div class="mini-card"><strong>2. 컬러 3채널 전체 평활화</strong><span>BGR 개별 HE의 색 왜곡을 LAB <code>L</code> 채널 <code>CLAHE</code>로 해결합니다. (노이즈 증폭 주의)</span></div>
+          <div class="mini-card"><strong>3. 빨간색 HSV 경계 누락</strong><span>RGB 조도 한계를 <code>HSV</code>로 넘고 Red 2구간을 OR 결합합니다. (반사 오탐 주의)</span></div>
         </div>`;
       A(rightCard, 'up', 0.18, { dur: 0.42 });
     },
@@ -252,9 +252,9 @@
       const rightCard = card(el, { x: 1110, y: 205, w: 710, h: 615, pad: 26 });
       rightCard.innerHTML = `<div class="h4" style="margin-bottom:14px">실무 튜닝 팁</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>1. 홀수 커널 크기</strong><span>Blur/Median 커널과 Adaptive <code>blockSize</code>는 대칭 중심을 위해 항상 <b>3, 5, 7, 11...</b> 홀수를 씁니다.</span></div>
-          <div class="mini-card"><strong>2. PSNR &amp; 처리 시간 벤치</strong><span><code>L2_01_filter_speed_quality_bench</code>로 속도와 화질 트레이드오프를 수치로 비교합니다.</span></div>
-          <div class="mini-card"><strong>3. 이진화 전 블러 1회</strong><span>약한 블러로 미세 잡음을 먼저 줄여야 이진화 결과에 구멍/점 노이즈가 적습니다.</span></div>
+          <div class="mini-card"><strong>1. 홀수 커널·과대 커널 한계</strong><span>대칭 중심용 홀수 커널을 쓰되, 너무 크면 미세 스크래치까지 소실됩니다.</span></div>
+          <div class="mini-card"><strong>2. PSNR·지연시간 균형</strong><span><code>Bilateral</code>은 경계 보존이 뛰어나나 느리므로 <code>L2_01</code> 벤치로 선정합니다.</span></div>
+          <div class="mini-card"><strong>3. 이진화 전 블러·배경 잡음</strong><span>사전 디노이징으로 점을 줄이고 남은 반점은 Ch.05 모폴로지로 제거합니다.</span></div>
         </div>`;
       A(rightCard, 'up', 0.18, { dur: 0.42 });
     },
@@ -392,9 +392,9 @@
       A(diag, 'up', 0.1, { dur: 0.42 });
 
       const cards = [
-        ['Sobel / Laplacian vs Canny', 'Sobel은 X/Y 방향 기울기 강도를 구하고, Canny는 가우시안·비최대 억제·이중 임계값으로 <b>1픽셀 얇은 엣지</b>를 만듭니다.'],
-        ['Erode/Dilate → Open/Close', '<b>Opening</b>(침식→팽창)은 흰색 점 노이즈를 지우고, <b>Closing</b>(팽창→침식)은 객체 내부의 작은 구멍을 메웁니다.'],
-        ['Normal vs Defect 차영상', '<code>reference_clean_part.png</code>와 <code>defective_part.png</code>의 절대차(<code>absdiff</code>)를 이진화하면 스크래치와 찍힘만 남습니다.'],
+        ['Sobel / Laplacian vs Canny', '미분 에지의 잡음·두꺼운 선 한계를 Canny 이중 임계값으로 해결합니다. (조도별 재조정 주의)'],
+        ['Erode/Dilate → Open/Close', '이진 마스크 잡티·구멍을 형상 보존하며 정제합니다. (과대 커널 시 미세 결함 손실)'],
+        ['Normal vs Defect 차영상', '정상 대비 <code>absdiff</code>로 스크래치를 찾습니다. (위치·조명 오차 오탐 → Ch.06 MOG2)'],
       ];
       cards.forEach(([h, d], i) => {
         const c = card(el, { x: 100 + i * 586, y: 495, w: 548, h: 325, pad: 28 });

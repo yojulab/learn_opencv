@@ -32,8 +32,8 @@
           ['Ch.07', '딥러닝·증강', 'Letterbox, COCO↔YOLO, AlbumentationsX, 비디오→데이터셋 CLI', 'chapters/ch07_dl_prep_and_augmentation'],
         ],
         highlights: [
-          ['L3 심화 확장', 'Ch.06 모션 이벤트 레코더와 Ch.07 비디오→데이터셋 CLI까지 실전 파이프라인 완성'],
-          ['서버 시각화', 'Headless 환경에서는 imshow() 대신 FastAPI MJPEG 스트림으로 브라우저에서 실시간 확인'],
+          ['스트림 지연 해소 (Ch.06)', '단일 루프 지연을 멀티스레드 큐·MJPEG 관제로 해결 (클래스 인식 한계 → Ch.07)'],
+          ['학습셋 정합 보장 (Ch.07)', '리사이즈 왜곡·박스 불일치를 Letterbox·AlbumentationsX로 극복 (도메인 갭 검수 필수)'],
         ],
         callout: '실시간 영상 지연을 없애고, 추출한 프레임을 딥러닝 검출 모델 학습 데이터로 어떻게 연결할까?',
         abbr: [['FPS', 'Frames Per Second'], ['MOG2', 'Mixture of Gaussians v2'], ['BBox', 'Bounding Box']],
@@ -73,9 +73,9 @@
       A(diag, 'up', 0.1, { dur: 0.42 });
 
       const cards = [
-        ['1. 리소스 자동 해제', '<code>shared/video_io.py</code>의 <code>open_video_capture()</code> 컨텍스트 매니저로 예외 시에도 반드시 <code>release()</code>합니다.'],
-        ['2. FPS · 키프레임 샘플링', '모든 프레임을 처리하지 않고 목표 간격(예: 1초당 2프레임)만 추출해 연산량과 중복 데이터를 줄입니다.'],
-        ['3. 모션 이벤트 레코더 (L3)', 'MOG2 움직임 면적이 임계값을 넘을 때만 클립과 타임스탬프 JSON을 저장해 저장 공간을 절약합니다.'],
+        ['1. 리소스 자동 해제', '<code>open_video_capture()</code>로 핸들 누수를 막습니다. (실운영 RTSP 재연결은 별도 보강)'],
+        ['2. FPS · 키프레임 샘플링', '전 프레임 연산 낭비를 간격 추출로 줄입니다. (고속 이벤트 놓칠 위험 주의)'],
+        ['3. 모션 이벤트 레코더 (L3)', '상시 녹화 용량 폭증을 임계값 클립으로 해소합니다. (객체 클래스 구분 → Ch.07)'],
       ];
       cards.forEach(([h, d], i) => {
         const c = card(el, { x: 100 + i * 586, y: 495, w: 548, h: 325, pad: 28 });
@@ -231,9 +231,9 @@
       const rightCard = card(el, { x: 1150, y: 205, w: 670, h: 615, pad: 26 });
       rightCard.innerHTML = `<div class="h4" style="margin-bottom:14px">Ch.07 핵심 실무 원칙</div>
         <div class="mini-card-grid" style="grid-template-columns:1fr;gap:14px">
-          <div class="mini-card"><strong>1. COCO ↔ YOLO 포맷 변환</strong><span>COCO 절대좌표(<code>x, y, w, h</code>)를 YOLO 정규화 중심좌표(<code>cx, cy, w, h</code>)로 정확히 변환합니다.</span></div>
-          <div class="mini-card"><strong>2. EDA 라벨 결함 검사</strong><span>이미지 범위 이탈, 음수 너비/높이, 클래스 누락, 고아 라벨을 학습 전에 먼저 차단합니다.</span></div>
-          <div class="mini-card"><strong>3. AlbumentationsX 동기화</strong><span><code>pip install albumentationsx</code>(<code>import albumentations as A</code>)의 <code>BboxParams(coord_format="coco")</code>로 박스까지 동기 변환합니다.</span></div>
+          <div class="mini-card"><strong>1. COCO ↔ YOLO 좌표 왕복 검증</strong><span>포맷 불일치 오차를 상호 변환으로 막습니다. (이미지 크기 누락 시 치명 오류)</span></div>
+          <div class="mini-card"><strong>2. EDA 라벨 결함 자동 차단</strong><span>수작업 누락(이탈·초소형·고아)을 학습 전에 검출합니다. (오분류 자체는 미검출)</span></div>
+          <div class="mini-card"><strong>3. AlbumentationsX BBox 동기화</strong><span>이미지 단독 증강 좌표 불일치를 <code>BboxParams</code>로 해결합니다. (과변형 검수 필수)</span></div>
         </div>`;
       A(rightCard, 'up', 0.18, { dur: 0.42 });
     },

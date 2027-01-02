@@ -37,7 +37,13 @@ flowchart LR
 | **Ch.06** | [ch06_video_and_streaming.md](./ch06_video_and_streaming.md) | [ch06_video_and_streaming.html](./viz/ch06_video_and_streaming.html) | `lecture.html#ch06-concept` |
 | **Ch.07** | [ch07_dl_prep_and_augmentation.md](./ch07_dl_prep_and_augmentation.md) | [ch07_dl_prep_and_augmentation.html](./viz/ch07_dl_prep_and_augmentation.html) | `lecture.html#ch07-concept` |
 
-## 4. 키보드 단축키
+## 4. 왜 교안 · 웹 PPT · `viz/`를 함께 분리 운영하는가
+
+- **해결하는 문제**: 텍스트 교안(`.md`)만으로는 채널 반전·호모그래피·필터 커널·Letterbox 좌표 변화를 직관적으로 이해하기 어렵고, 외부 CDN 의존 시각화는 오프라인·GitHub Pages 배포 시 깨질 위험이 있습니다.
+- **본 구조의 해결점**: Markdown 교안(재현 코드·트러블슈팅), 순수 SVG 기반 웹 PPT(강의·발표자 동기화), 챕터별 독립 다크 테마 대시보드(`viz/`)를 분리해 오프라인 안정성과 가독성을 동시에 확보합니다.
+- **한계 및 주의점**: 정적 SVG 다이어그램은 실제 카메라 영상의 실시간 파라미터 튜닝을 대체하지 못하므로, `chapters/` 실습 스크립트 실행 결과(`outputs/`)와 반드시 교차 확인해야 합니다.
+
+## 5. 키보드 단축키
 
 - `→` / `Space` / `Enter`: 다음 슬라이드
 - `←` / `Backspace`: 이전 슬라이드

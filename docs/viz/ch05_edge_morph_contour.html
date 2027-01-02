@@ -88,6 +88,17 @@
         <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch05_edge_morph_contour.md" target="_blank" rel="noopener noreferrer">📖 Ch.05 교안 ↗</a>
       </div>
     </section>
+    <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr><td>정상 대비 차영상 결함 탐지 및 부품 외곽 자동 계수·회전 정렬 (외관 스크래치·찍힘 검사·반도체 리드 정렬)</td><td>단순 이진화의 잡티·구멍 및 계수 불가 → Canny 에지·모폴로지 정제·컨투어 계층·<code>absdiff</code> 박스화</td><td>위치 오차·조명 변화 시 오탐, 정지 영상 한계 → <b>Ch.06 비디오·MOG2</b> 연계</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 </body>
 </html>

@@ -91,6 +91,17 @@
         <a class="pill" style="background:rgba(148,163,184,.18);color:#e2e8f0;border:1px solid rgba(148,163,184,.38)" href="https://github.com/yojulab/learn_opencv/blob/main/docs/ch01_basics_and_viewer.md" target="_blank" rel="noopener noreferrer">📖 Ch.01 교안 ↗</a>
       </div>
     </section>
+    <section class="card">
+      <h2>왜 사용하는가 · 실무 예시 · 이전 한계와 부족한 점</h2>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th scope="col">사용 이유 &amp; 분야·업무 예시</th><th scope="col">이전 한계 → 본 기법 해결점</th><th scope="col">부족한 점(한계) &amp; 보완 방향</th></tr></thead>
+          <tbody>
+            <tr><td>로컬 PC(GUI)와 Docker/CI(Headless) 이중 뷰어 충돌 방지, 채널 반전·한글 깨짐 예방 (제조 데이터 수집·배치 검수)</td><td><code>cv2.imshow</code> 서버 크래시·<code>BGR</code> 색 반전·<code>putText</code> 깨짐 → <code>VIEW_MODE</code> 분기·채널 변환·Pillow 한글 렌더링</td><td>정적·단일 각도 영상만 다루며 기울어짐/역광 미해결 → <b>Ch.02 기하·Ch.03 명암</b> 연계, 패키지 혼재는 사전 진단 필수</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 </body>
 </html>
